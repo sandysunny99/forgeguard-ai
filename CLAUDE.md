@@ -4,6 +4,23 @@ M.Tech CSE thesis (SRM), guide Dr. C. Jothi Kumar. A read-only agentic watchdog 
 cyber-attacks from machine faults in automotive plant sensor data. Scope: phases 1
 (detect, triage) and 2 (retrieve, investigate, gate) in 8 weeks.
 
+## Claude Code layout
+
+```
+CLAUDE.md                  this file (loaded every session)
+CLAUDE.local.md            your machine notes (git-ignored; copy CLAUDE.local.md.example)
+.mcp.json                  forgeguard MCP server: the 8 read-only tools (needs requirements/full.txt)
+.claude/settings.json      permissions + hooks (settings.local.json for personal overrides, git-ignored)
+.claude/rules/             safety, code-style, testing, experiments (each targets its paths)
+.claude/commands/          /review, /run-experiment, /check-dataset, /lab-demo
+.claude/skills/            forgeguard-lab-safety, -experiment-run, -dataset-check
+.claude/agents/            code-reviewer, security-auditor, research-integrity-reviewer
+.claude/hooks/             validate_bash.py (blocks scanners, public ICS targets, committing data),
+                           format_python.py (ruff after each edit)
+```
+
+Hooks are Python, not shell, so they run the same on Windows.
+
 ## Project skills (in `.claude/skills/`)
 
 - `forgeguard-lab-safety`: load before touching the replay lab, injector, collector or agent tools.

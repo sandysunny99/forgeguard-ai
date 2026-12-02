@@ -3,7 +3,7 @@
 -r light.txt
 langgraph==1.2.25          # MIT
 langchain-core==1.8.5      # MIT
-mcp==2.3.0                 # MIT (read-only tool server)
+mcp==2.3.0                 # MIT (read-only tool server; v2 API: mcp.server.mcpserver.MCPServer)
 qdrant-client==1.20.0      # Apache-2.0 (local mode, no server needed)
 sentence-transformers==6.3.0  # Apache-2.0 (embeddings + reranker)
 fastapi==0.165.0           # MIT

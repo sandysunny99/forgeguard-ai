@@ -12,3 +12,5 @@ results/*
 !results/.gitkeep
 manuals/
 *.pdf
+CLAUDE.local.md
+.claude/settings.local.json

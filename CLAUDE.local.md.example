@@ -1,0 +1,7 @@
+# CLAUDE.local.md (copy to CLAUDE.local.md; it is git-ignored)
+
+Personal notes for Claude on this machine only. Examples:
+
+- My PC: <RAM> GB RAM, <GPU or "no GPU">. Keep heavy runs off this PC.
+- Welding-gun CSVs are in D:\data\welding_gun (not in the repo).
+- Local LLM: ollama with qwen3.5:9b, or "none".

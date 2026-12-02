@@ -1,6 +1,35 @@
 {
   "permissions": {
-    "allow": ["Bash(pytest:*)", "Bash(ruff check:*)", "Bash(python experiments/*:*)", "Bash(docker compose ps:*)"],
-    "deny": ["Bash(nmap:*)", "Bash(masscan:*)", "Bash(shodan:*)"]
+    "allow": [
+      "Bash(pytest:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(ruff check:*)",
+      "Bash(python experiments/*:*)",
+      "Bash(python -I scripts/check_dataset.py:*)",
+      "Bash(docker compose ps:*)",
+      "Bash(docker compose logs:*)",
+      "Bash(forgeguard verify-audit:*)"
+    ],
+    "deny": [
+      "Bash(nmap:*)",
+      "Bash(masscan:*)",
+      "Bash(zmap:*)",
+      "Read(./.env)",
+      "Read(./manuals/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [{"type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/validate_bash.py\""}]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [{"type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/format_python.py\""}]
+      }
+    ]
   }
 }

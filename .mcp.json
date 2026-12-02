@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "forgeguard": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-m", "forgeguard.agents.mcp_server"],
+      "env": {}
+    }
+  }
+}
