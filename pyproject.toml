@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forgeguard-ai"
+version = "0.1.0"
+description = "Read-only agentic watchdog that tells cyber-attacks from machine faults in automotive plant sensor data (M.Tech thesis, phases 1-2)."
+readme = "README.md"
+requires-python = ">=3.11"
+# Exact pins live in requirements/*.txt (checked on PyPI, 2 Dec 2026).
+dependencies = []
+
+[project.scripts]
+forgeguard = "forgeguard.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "lab: needs asyncua/pymodbus and starts local servers on 127.0.0.1",
+  "data: needs downloaded datasets under data/raw",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101", "S311"]  # asserts in tests; random for simulation, not crypto
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]

@@ -1,0 +1,72 @@
+# ForgeGuard lab. Light profile = 4 small containers (< 8 GB RAM).
+#   docker compose up --build                 # light
+#   docker compose --profile attack run --rm injector attack --level insider --value 4.6
+#   docker compose --profile full up          # adds TimescaleDB + Qdrant server
+#
+# Safety: fg_lab is an internal network (no route out, no published ports). Only the
+# dashboard is published, and only on 127.0.0.1 of your own PC.
+name: forgeguard
+
+networks:
+  fg_lab:
+    internal: true
+  fg_ui: {}
+
+x-app: &app
+  build: {context: ., dockerfile: docker/Dockerfile, args: {PROFILE: light}}
+  image: forgeguard:0.1.0
+  networks: [fg_lab]
+  restart: unless-stopped
+  mem_limit: 1g
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.23
+    volumes: ["./docker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"]
+    networks: [fg_lab]
+    mem_limit: 128m
+
+  replay:            # OPC UA plant simulator / data replay (the only thing the lab writes to)
+    <<: *app
+    command: python -m forgeguard_lab.server --host 0.0.0.0 --port 4840 --machines gun_E01,gun_E02,gun_E03
+
+  hmi:               # legitimate recipe changes on a fixed schedule
+    <<: *app
+    depends_on: [replay]
+    command: python -m forgeguard_lab.clients hmi --url opc.tcp://replay:4840/forgeguard/ --machine gun_E01
+
+  forgeguard:        # passive collector + detection + triage + fixed pipeline (read-only)
+    <<: *app
+    depends_on: [replay, mosquitto]
+    command: forgeguard watch --config light
+    volumes: ["./results:/app/results", "./data:/app/data"]
+
+  dashboard:
+    <<: *app
+    build: {context: ., dockerfile: docker/Dockerfile, args: {PROFILE: ui}}
+    image: forgeguard-ui:0.1.0
+    profiles: [full]
+    networks: [fg_lab, fg_ui]
+    ports: ["127.0.0.1:8501:8501"]
+    command: streamlit run dashboard/app.py --server.address 0.0.0.0
+    volumes: ["./results:/app/results:ro"]
+
+  injector:          # attacker: runs only on demand, only inside fg_lab
+    <<: *app
+    profiles: [attack]
+    restart: "no"
+    entrypoint: ["python", "-m", "forgeguard_lab.clients"]
+    command: ["attack", "--url", "opc.tcp://replay:4840/forgeguard/", "--level", "insider"]
+
+  timescaledb:
+    image: timescale/timescaledb:2.17.2-pg16
+    profiles: [full]
+    environment: {POSTGRES_PASSWORD: "${FG_DB_PASSWORD:-}"}   # set FG_DB_PASSWORD in .env; the container refuses to start without it
+    networks: [fg_lab]
+    mem_limit: 1g
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.0
+    profiles: [full]
+    networks: [fg_lab]
+    mem_limit: 1g

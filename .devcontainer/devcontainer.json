@@ -1,0 +1,8 @@
+{
+  "name": "ForgeGuard-AI",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {"ghcr.io/devcontainers/features/docker-in-docker:2": {}},
+  "postCreateCommand": "pip install -r requirements/dev.txt && pip install -e . && pytest -q -m 'not lab'",
+  "customizations": {"vscode": {"extensions": ["ms-python.python", "charliermarsh.ruff"]}},
+  "hostRequirements": {"cpus": 2, "memory": "8gb"}
+}

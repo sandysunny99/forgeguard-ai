@@ -1,0 +1,15 @@
+# Full profile: cloud session, Codespaces or a lab PC. Overrides light.yaml.
+extends: light.yaml
+profile: full
+agents:
+  enabled: true
+  llm: ollama:qwen3.5:9b
+storage:
+  timeseries: timescaledb              # docker compose --profile full
+  vectors: qdrant-server
+tracing:
+  langfuse: true
+  mlflow: true
+lab:
+  machines: [gun_E01, gun_E02, gun_E03, gun_E04, cnc_M01, cnc_M02, cnc_M03]
+  replay_speed: 1.0

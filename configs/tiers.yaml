@@ -1,0 +1,18 @@
+# Machine criticality tiers. Start values for the guide to approve (problem statement, Q3).
+# gate_min_confidence: the trust gate sends a report straight to a person only above this.
+# cost_ratio: cost of calling an attack a fault, relative to calling a fault an attack.
+tiers:
+  R0: {name: "non-critical, offline spare",      gate_min_confidence: 0.30, cost_ratio: 5}
+  R1: {name: "standard production",              gate_min_confidence: 0.45, cost_ratio: 10}
+  R2: {name: "line bottleneck",                  gate_min_confidence: 0.60, cost_ratio: 25}
+  R3: {name: "safety-relevant (presses, cells)", gate_min_confidence: 0.75, cost_ratio: 50}
+
+machines:
+  gun_E01: R2
+  gun_E02: R2
+  gun_E03: R1
+  gun_E04: R1
+  cnc_M01: R1
+  cnc_M02: R1
+  cnc_M03: R0
+  hai_plant: R3

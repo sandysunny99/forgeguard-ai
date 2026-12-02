@@ -1,0 +1,18 @@
+# ForgeGuard-AI light stack: runs on a small PC or a free cloud notebook.
+# Versions checked on pypi.org on 2 Dec 2026. Licence in the comment.
+numpy==2.5.5            # BSD-3
+pandas==3.1.2           # BSD-3
+pyarrow==26.0.1         # Apache-2.0 (Parquet)
+duckdb==2.0.1           # MIT
+scikit-learn==1.9.1     # BSD-3 (Isolation Forest, calibration, splits)
+pyod==3.6.9             # BSD-2 (ECOD and other detectors)
+river==0.27.0           # BSD-3 (ADWIN drift)
+lightgbm==4.7.0         # MIT (triage model)
+h5py==3.16.0            # BSD-3 (Bosch CNC .h5)
+pydantic==2.14.4        # MIT
+pyyaml==6.0.4           # MIT
+typer==0.29.3           # MIT (CLI)
+# Replay lab and passive collector
+asyncua==2.1.0          # LGPL-3.0 (used unmodified as a library)
+pymodbus==3.16.2        # BSD-3
+paho-mqtt==2.2.0        # EPL-2.0 OR BSD-3

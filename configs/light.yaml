@@ -1,0 +1,45 @@
+# Light profile: small PC or free notebook. At most 4 small containers, under 8 GB RAM.
+profile: light
+paths:
+  raw: data/raw
+  processed: data/processed
+  results: results
+  audit_log: results/audit/audit.jsonl
+  knowledge_index: data/index        # local only; manuals are never committed
+
+budget:
+  false_cases_per_machine_per_day: 1   # fixed before looking at test results
+  merge_gap_s: 60                       # alarms closer than this count as one case
+  setpoint_write_detect_s: 10
+
+seeds: [0, 1, 2, 3, 4]
+
+detectors:
+  isolation_forest: {n_estimators: 200, max_samples: 4096}
+  ecod: {}
+  robust_z: {std_floor: 1.0e-3}       # floor for near-constant points (HAI P1_PCV02D)
+
+residual:                              # command-vs-physics (RQ1)
+  max_lag_s: 30
+  command_window_s: 120                # a deviation this soon after a write is "command-led"
+
+triage:
+  # cost_ratio per tier lives in configs/tiers.yaml
+  review_cost: 0.3          # cost of "cannot tell" relative to sending a fault to security
+
+agents:
+  enabled: false                       # phase 2; the fixed pipeline runs without an LLM
+  llm: none                            # none | ollama:qwen3.5:9b | ollama:gpt-oss:20b | api
+  max_tool_calls: 6
+  max_seconds: 60
+  max_replans: 2
+
+lab:
+  opcua_endpoint: opc.tcp://replay:4840/forgeguard/
+  modbus_host: replay
+  modbus_port: 5020
+  mqtt_host: mosquitto
+  mqtt_port: 1883
+  replay_speed: 10.0                   # 10x real time
+  machines: [gun_E01, gun_E02, gun_E03]
+  approved_setpoints: [4.0, 4.5, 5.0]  # the HMI recipe; any other written value is off-recipe

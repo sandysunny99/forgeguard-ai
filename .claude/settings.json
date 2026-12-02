@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["Bash(pytest:*)", "Bash(ruff check:*)", "Bash(python experiments/*:*)", "Bash(docker compose ps:*)"],
+    "deny": ["Bash(nmap:*)", "Bash(masscan:*)", "Bash(shodan:*)"]
+  }
+}

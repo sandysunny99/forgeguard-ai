@@ -1,0 +1,92 @@
+# ForgeGuard-AI
+
+A read-only agentic watchdog that tells **cyber-attacks** from **machine faults** in
+automotive plant sensor data, and explains each case with cited evidence. M.Tech CSE thesis
+(SRM). This repository covers phases 1 (detect and triage) and 2 (retrieve, investigate, gate).
+
+**Status (2 Dec 2026): skeleton.** The core pieces run and are tested. The triage model,
+LangGraph agent nodes, Modbus mirror and full evaluation are still to build (see the plan below).
+
+## What works now
+
+| Piece | State | Checked by |
+|---|---|---|
+| Hash-chained audit log, heartbeat, kill switch | Working | `tests/test_audit.py` (edit and delete are detected) |
+| Deterministic trust gate | Working | `tests/test_gate_and_tools.py` (uncited, unknown citation, plant action, injected chunk, changed chunk) |
+| Read-only tool registry (8 tools), pinned manifest, budget | Working | refuses write tools; refuses a changed manifest |
+| Command-vs-physics residuals + rule attribution | Working on simulated data | insider attack vs drift fault; stealthy attack hidden from sensors but seen by the network tap |
+| Cost rule with "cannot tell" | Working | `test_cost_rule_bands` |
+| Leak-free splits, event metrics, false-alarm budget | Working | a leaking split must raise |
+| OPC UA replay server, HMI and attacker clients, passive collector | Working on 127.0.0.1 | `tests/test_lab.py` round trip |
+| `forgeguard watch` (collect, detect, triage, fixed pipeline, gate, audit) | Working end to end in a manual lab run | see "Lab run" below |
+| No plant writes in `src/forgeguard` | Enforced | `tests/test_read_only.py`, with a planted-write control |
+
+Five of six code mutations tried (gate, cost rule, schedule check, manifest pin, case merge)
+made a test fail. The sixth (dropping the audit log's `prev` check) did not, because the
+record hash already covers `prev`: that check is redundant, not untested.
+
+## Quick start (light, small PC)
+
+```bash
+git clone <this repo> && cd forgeguard-ai
+make setup && . .venv/bin/activate
+make test                       # 34 tests, about 15 s
+make data-hai && make smoke-hai # HAI 21.03 baselines, about 75 s on 2 CPUs
+docker compose up --build       # lab: mosquitto, replay, hmi, forgeguard (4 containers)
+```
+
+Heavy runs (full welding-gun data, 5.3 GB) go to a free notebook, Codespaces
+(`.devcontainer/`) or a cloud session, not your PC. See `docs/SETUP.md`.
+
+## First smoke run (HAI 21.03, not a thesis result)
+
+Fit on the first 80% of train1 (normal), threshold chosen on the last 20% for at most
+1 false case per day, scored on test1 (12 h, 5 attacks, attack rate 0.0146). Five seeds.
+Numbers copied from `results/hai_baseline/summary.json` (mean ± 95% CI half-width):
+
+| Detector | AUPRC | Attacks caught (of 5) | False cases per day | Shuffled-label control AUPRC |
+|---|---|---|---|---|
+| Robust z | 0.0100 (seed-independent) | 0 | 0 | 0.0145 ± 0.0005 |
+| ECOD | 0.2462 (seed-independent) | 1 | 0 | 0.0146 ± 0.0006 |
+| Isolation Forest | 0.1108 ± 0.0425 | 3 | 64.8 ± 28.4 | 0.0148 ± 0.0004 |
+
+What it shows: the pipeline, budget and control work (shuffled labels give the base rate).
+The Isolation Forest threshold that met the budget on held-out normal data gave about 65 false
+cases per day on the test day, so a budget set on one period does not carry to another. This
+matches the problem statement's gap G5. It is one 12-hour test file and one plant, so it is a
+pipeline check, not evidence for any RQ. HAI has no faults, so it says nothing about
+attack-vs-fault attribution.
+
+## Lab run (manual, 127.0.0.1)
+
+Replay server with three guns, 30 s warm-up, then an off-recipe setpoint write of 4.6 on
+`gun_E01`. `forgeguard watch` raised `attack -> security_analyst` (gate passed), then a
+follow-on `cannot_tell -> both_teams` case in the next window while the gun was still
+settling. Cases in different windows are not merged yet (`cases.builder.correlate` is not
+called in `watch`). Audit chain verified intact afterwards.
+
+## Plan (8 weeks)
+
+| Weeks | Build |
+|---|---|
+| 1–2 | Welding-gun loader on the full Zenodo files; time-to-fault labels; Modbus mirror in the lab; baselines on welding, CNC, HAI |
+| 3–4 | Injector campaigns on real welding streams (3 levels x 4 faults); triage model with Platt calibration; RQ1 and RQ2 runs |
+| 5–6 | Knowledge index (manuals, ATT&CK for ICS); vectors + reranker; LangGraph nodes with a local LLM; red-team documents (RQ3) |
+| 7–8 | Watchdog hardening, agent vs fixed pipeline (RQ5), full evaluation with 5 seeds, write-up |
+
+## Data
+
+| Dataset | Licence | How to get it |
+|---|---|---|
+| HAI 21.03 | CC BY-SA 4.0 | `make data-hai` |
+| Polito spot welding | CC BY-NC 4.0 (research only) | `python scripts/fetch_open_data.py polito` |
+| Bosch CNC | CC BY 4.0 | `python scripts/fetch_open_data.py bosch` |
+| Welding guns (Wang et al. 2024) | CC BY 4.0 | Browser download, Zenodo 7655193 |
+| Faramondi water HIL | CC BY 4.0 | Browser download, free IEEE login |
+
+Data, manuals and the knowledge index are git-ignored. Never commit them.
+
+## Licence
+
+No licence chosen yet. Note that asyncua is LGPL-3.0 (used unmodified as a library) and any
+GPL tools (OpenPLC, GRFICS, Conpot) run as separate, unmodified containers.

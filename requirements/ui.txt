@@ -1,0 +1,2 @@
+-r light.txt
+streamlit==1.68.0           # Apache-2.0 (dashboard only; keeps the image small)

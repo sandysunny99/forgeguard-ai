@@ -1,0 +1,10 @@
+{
+  "get_attack_technique": "f6292d239af5838f958347e3e2fb5e6a63dbf0aef90e75c080481f3f36d9ffaf",
+  "get_device_card": "4d6b63544cbf569f5963df28c8ab6508fa180878a53e4fe81c1bbf6feb2d8cbf",
+  "get_maintenance_history": "e018292dee6da753200d8380571cff51b611ac61078201273f7641b7ff873c9b",
+  "get_modbus_writes": "639b09060357b6347f444a65508cbf8544eea608b52b39c7e0864a55b3a3b8ca",
+  "get_sensor_profile": "98288107aee24efb392b3eb751588e2a43005609d9e4f0ad0a74a1938f6da85d",
+  "get_similar_cases": "a6fa69f4b86e51e80f35afbabb1ba056bc21cbfccfa1de097e8402474d8b2cdf",
+  "query_timeseries": "74382f9769f3cccd215cad46e26f4a5af6da9e653140063dd1aead32fa1f3e14",
+  "search_knowledge": "b2b6f80c558babc4df942a86388c61a628cd9a884f34d7919b9cc36c2091c595"
+}
