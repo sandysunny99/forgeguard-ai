@@ -27,6 +27,8 @@ Hooks are Python, not shell, so they run the same on Windows.
 - `forgeguard-experiment-run`: load before running or reporting any experiment.
 - `forgeguard-dataset-check`: load before using a new or downloaded dataset.
 
+Work plan: `docs/PHASE_PLAN.md`. Take the next unchecked task, keep commits small, run tests, push, tick it.
+
 ## Hard rules
 
 1. **Nothing in `src/forgeguard/` writes to a PLC, OPC UA node or Modbus register.**
