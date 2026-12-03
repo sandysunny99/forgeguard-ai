@@ -1,6 +1,6 @@
 {
   "python": "3.13.18",
-  "saved_at": "2026-12-02T19:48:46",
+  "saved_at": "2026-12-03T19:01:27",
   "rq": "smoke (pipeline check, no RQ)",
   "dataset": "hai-21.03 train1/test1",
   "dataset_sha256": {
@@ -14,18 +14,18 @@
   "metrics": {
     "detector": "ecod",
     "seed": 0,
-    "threshold": 160.3047755966778,
-    "auprc": 0.24624076421849114,
-    "control_auprc_shuffled_labels": 0.015246013204927817,
+    "threshold": 194.00832192182,
+    "auprc": 0.24616328495878365,
+    "control_auprc_shuffled_labels": 0.014999511297526595,
     "base_rate": 0.014559848151663156,
     "events": 5,
     "events_detected": 1,
     "event_recall": 0.2,
-    "median_delay_s": 33.0,
+    "median_delay_s": 59.0,
     "cases": 1,
     "false_cases": 0,
     "false_cases_per_day": 0.0,
-    "runtime_s": 13.221724118999873,
-    "peak_rss_mb": 1650.55859375
+    "runtime_s": 0.9919980380000197,
+    "peak_rss_mb": 772.31640625
   }
 }

@@ -25,9 +25,14 @@ def robust_scale_by_group(
     out = pd.DataFrame(np.nan, index=x.index, columns=x.columns)
     done = np.zeros(len(x), dtype=bool)
 
+    ref_all = x[ref_mask]
+    # floor each group's IQR at 1% of the feature's IQR over all reference rows, so a feature that
+    # is constant inside one small group cannot turn tiny moves into z of 1e5
+    floor = np.maximum(iqr_floor, 0.01 * (ref_all.quantile(0.75) - ref_all.quantile(0.25)))
+
     def stats(rows: pd.DataFrame):
         med = rows.median()
-        iqr = (rows.quantile(0.75) - rows.quantile(0.25)).where(lambda s: s > iqr_floor, iqr_floor)
+        iqr = np.maximum(rows.quantile(0.75) - rows.quantile(0.25), floor)
         return med, iqr
 
     for key in keys:
@@ -44,7 +49,7 @@ def robust_scale_by_group(
             out.iloc[todo] = ((x.iloc[todo] - med) / iqr).to_numpy()
             done[todo] = True
     if not done.all():
-        med, iqr = stats(x[ref_mask])
+        med, iqr = stats(ref_all)
         rest = np.flatnonzero(~done)
         out.iloc[rest] = ((x.iloc[rest] - med) / iqr).to_numpy()
     return out

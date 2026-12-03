@@ -6,8 +6,8 @@ import pytest
 
 from forgeguard.detect.baselines import make
 from forgeguard.detect.scaling import robust_scale_by_group
-from forgeguard.eval.controls import ControlFailed, planted_outlier_check
-from forgeguard.eval.metrics import run_level_metrics
+from forgeguard.eval.controls import ControlFailed, plant_beyond_range, planted_outlier_auprc, require
+from forgeguard.eval.metrics import auprc, run_level_metrics
 
 
 def test_scaling_uses_reference_rows_only():
@@ -33,31 +33,41 @@ def test_scaling_falls_back_to_coarser_key():
     assert not out.isna().any().any()
 
 
-def test_planted_control_passes_with_a_real_detector():
+def _end_to_end(label_offset=0, constant=False):
+    """Mini version of the baselines' control: plant raw rows, scale, score, index labels."""
     rng = np.random.default_rng(0)
-    x = rng.normal(size=(300, 6))
-    model = make("robust_z").fit(x)
-    assert planted_outlier_check(model.score, x, np.random.default_rng(1)) >= 0.9
+    raw = pd.DataFrame(rng.normal(size=(300, 4)) * [1, 10, 100, 0.01], columns=list("abcd"))
+    raw.loc[:40, "a"] -= 30                                   # a heavy tail, as in Bosch
+    fit = np.r_[np.ones(200, bool), np.zeros(100, bool)]
+    cal = np.arange(200, 300)
+    v = raw.to_numpy()
+    planted = plant_beyond_range(v[cal[:20]], v.min(0), v.max(0), np.median(v[fit], 0))
+    aug = pd.concat([raw, pd.DataFrame(planted, columns=raw.columns)], ignore_index=True)
+    y = np.r_[np.zeros(300, int), np.ones(20, int)]
+    x = robust_scale_by_group(aug, np.r_[fit, np.zeros(20, bool)], [pd.Series(["g"] * 320)]).to_numpy()
+    model = make("robust_z").fit(x[np.r_[fit, np.zeros(20, bool)]])
+    idx = np.r_[cal, np.arange(300, 320)]
+    s = np.zeros(len(idx)) if constant else model.score(x[idx])
+    return auprc(s, y[idx - label_offset])
 
 
-def test_planted_control_handles_negative_tails():
-    # 15% of normal rows sit 30 units below the median in one feature (like Bosch period shifts):
-    # a fixed +8 shift would leave the planted rows below those tails and the gate would fail
-    rng = np.random.default_rng(0)
-    x = rng.normal(size=(400, 5))
-    x[:60, 0] -= 30
-    model = make("robust_z").fit(x)
-    assert planted_outlier_check(model.score, x, np.random.default_rng(1)) >= 0.9
+def test_plant_beyond_range_is_outside_every_real_row():
+    rows = np.array([[1.0, -1.0, np.nan]])
+    out = plant_beyond_range(rows, lo=np.array([0, -2, 5.0]), hi=np.array([2, 2, 5.0]), center=np.zeros(3))
+    assert out.tolist() == [[4.0, -6.0, 6.0]]              # high, low, and a constant column
 
 
-def test_planted_control_fails_on_constant_or_misaligned_scores():
-    rng = np.random.default_rng(0)
-    x = rng.normal(size=(300, 6))
-    with pytest.raises(ControlFailed):
-        planted_outlier_check(lambda z: np.zeros(len(z)), x, np.random.default_rng(1))
-    model = make("robust_z").fit(x)
-    with pytest.raises(ControlFailed):  # scores not tied to the rows passed in (index misalignment)
-        planted_outlier_check(lambda z: model.score(x[: len(z)]), x, np.random.default_rng(1))
+def test_end_to_end_control_passes_and_fails_for_the_right_reasons():
+    assert require(_end_to_end(), "clean") >= 0.9
+    with pytest.raises(ControlFailed):                     # labels shifted against rows
+        require(_end_to_end(label_offset=20), "misaligned")
+    with pytest.raises(ControlFailed):                     # constant scores
+        require(_end_to_end(constant=True), "constant")
+
+
+def test_sensitivity_number_is_low_for_a_constant_scorer():
+    x = np.random.default_rng(0).normal(size=(200, 6))
+    assert planted_outlier_auprc(lambda z: np.zeros(len(z)), x, np.random.default_rng(1), n_features=3) < 0.2
 
 
 def test_run_level_metrics_counts():
@@ -72,3 +82,33 @@ def test_run_level_metrics_counts():
     # a period with no bad runs: AUPRC and recall are undefined, not 0
     m0 = run_level_metrics(scores[:3], y[:3], threshold=0.5)
     assert np.isnan(m0["auprc"]) and np.isnan(m0["recall_at_threshold"])
+
+
+def test_ecod_score_does_not_depend_on_the_batch():
+    rng = np.random.default_rng(0)
+    xtr, xte = rng.normal(size=(300, 4)), rng.normal(size=(50, 4))
+    m = make("ecod").fit(xtr)
+    alone = np.array([m.score(xte[i : i + 1])[0] for i in range(len(xte))])
+    assert np.allclose(alone, m.score(xte))
+    assert np.allclose(m.score(xte[:10]), m.score(np.vstack([xte[:10], xte[10:] + 50]))[:10])
+
+
+def test_ecod_matches_pyod_for_single_rows():
+    from pyod.models.ecod import ECOD
+
+    rng = np.random.default_rng(1)
+    xtr, xte = rng.normal(size=(200, 3)), rng.normal(size=(5, 3)) * 2
+    ref = ECOD().fit(xtr)
+    ours = make("ecod").fit(xtr)
+    for row in xte:
+        assert ours.score(row[None])[0] == pytest.approx(ref.decision_function(row[None])[0], rel=1e-9)
+
+
+def test_scaling_floor_bounds_a_feature_constant_in_one_group():
+    # feature "a" is constant inside group A but varies over all reference rows
+    key = pd.Series(["A"] * 6 + ["B"] * 6)
+    x = pd.DataFrame({"a": [5.0] * 6 + [0, 2, 4, 6, 8, 10]})
+    x.loc[5, "a"] = 5.001                                   # a tiny move in group A
+    ref = np.r_[np.ones(5, bool), False, np.ones(6, bool)]
+    out = robust_scale_by_group(x, ref, [key])
+    assert abs(out["a"].iloc[5]) < 1.0                     # not 0.001 / 1e-6 = 1000

@@ -1,0 +1,68 @@
+{
+  "python": "3.13.18",
+  "saved_at": "2026-12-03T19:00:14",
+  "rq": "baseline (Phase 1A, no RQ)",
+  "dataset": "Bosch CNC (boschresearch/CNC_Machining)",
+  "dataset_fingerprint": "932c603565cf5c1a45be8c060078874a5f0e0b00ccff9865f7caf1ee4eedcf54",
+  "features_sha256": "9fe04d9ac203b0778a75a31d31a90b635c130ff63d3549d0850e4d589dde7115",
+  "split": {
+    "train_periods": [
+      "Feb_2019",
+      "Aug_2019"
+    ],
+    "n_fit_good": 635,
+    "n_calibration_good": 174
+  },
+  "threshold_rule": "quantile 0.95 of scores on the last 25% of training good runs per (machine, op, period), same model as test",
+  "metrics": {
+    "detector": "ecod",
+    "seed": 1,
+    "threshold": 65.9725443704391,
+    "n_test": 840,
+    "n_test_bad": 17,
+    "auprc": 0.08345282351795354,
+    "recall_at_threshold": 0.7647058823529411,
+    "fpr_at_threshold": 0.38153098420413123,
+    "base_rate": 0.02023809523809524,
+    "control_planted_auprc": 1.0,
+    "sensitivity_planted_3feat_auprc": 0.2940395923000076,
+    "control_auprc_shuffled_labels": 0.02678556590094759,
+    "train_bad_recall_at_threshold": 0.9622641509433962,
+    "runtime_s": 0.36000998100007564,
+    "peak_rss_mb": 235.88671875
+  },
+  "per_test_period": {
+    "Feb_2020": {
+      "n_test": 272,
+      "n_test_bad": 0,
+      "auprc": null,
+      "recall_at_threshold": null,
+      "fpr_at_threshold": 0.39705882352941174,
+      "base_rate": 0.0
+    },
+    "Aug_2020": {
+      "n_test": 99,
+      "n_test_bad": 0,
+      "auprc": null,
+      "recall_at_threshold": null,
+      "fpr_at_threshold": 0.5454545454545454,
+      "base_rate": 0.0
+    },
+    "Feb_2021": {
+      "n_test": 349,
+      "n_test_bad": 8,
+      "auprc": 0.22859207020447747,
+      "recall_at_threshold": 0.75,
+      "fpr_at_threshold": 0.3343108504398827,
+      "base_rate": 0.022922636103151862
+    },
+    "Aug_2021": {
+      "n_test": 120,
+      "n_test_bad": 9,
+      "auprc": 0.21733646497042403,
+      "recall_at_threshold": 0.7777777777777778,
+      "fpr_at_threshold": 0.34234234234234234,
+      "base_rate": 0.075
+    }
+  }
+}

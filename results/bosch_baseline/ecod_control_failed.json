@@ -1,8 +1,0 @@
-{
-  "python": "3.13.18",
-  "saved_at": "2026-12-03T18:49:59",
-  "rq": "baseline (Phase 1A, no RQ)",
-  "status": "control_failed",
-  "seed": 0,
-  "reason": "planted outliers ranked with AUPRC 0.886 < 0.9"
-}

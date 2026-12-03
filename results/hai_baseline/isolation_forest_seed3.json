@@ -1,6 +1,6 @@
 {
   "python": "3.13.18",
-  "saved_at": "2026-12-02T19:49:38",
+  "saved_at": "2026-12-03T19:01:40",
   "rq": "smoke (pipeline check, no RQ)",
   "dataset": "hai-21.03 train1/test1",
   "dataset_sha256": {
@@ -25,7 +25,7 @@
     "cases": 53,
     "false_cases": 50,
     "false_cases_per_day": 100.0,
-    "runtime_s": 2.2857251559998986,
-    "peak_rss_mb": 1656.4609375
+    "runtime_s": 1.9632416559998092,
+    "peak_rss_mb": 836.8828125
   }
 }

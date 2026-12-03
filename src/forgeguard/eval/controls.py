@@ -1,16 +1,16 @@
 """Controls that can fail, for every experiment (testing rule: a check must be able to fail).
 
-``planted_outlier_check`` plants gross outliers (outside the normal range in every feature)
-among held-out normal rows and requires the fitted detector to rank them on top. If scores and rows are misaligned,
-the scaler is broken, or the detector returns constants, it raises ``ControlFailed``.
+End-to-end control (used by the baselines): ``plant_beyond_range`` makes raw-feature rows that
+lie outside the range of every real row in every feature. The experiment appends them to its
+table with a fault label, runs them through its own imputation, scaling, scoring and label
+indexing, and calls ``require`` on their AUPRC against calibration normal rows. It fails if
+scores are constant, if rows and labels are misaligned, or if a scaling step hides the planted
+values. It does not show that a detector was fitted well: any sensible score finds rows this
+extreme. ``planted_outlier_auprc(..., n_features=3)`` is a sensitivity number, not a gate.
 
-History: the first version shifted only 3 random features. On Polito (18 heavy-tailed
-features) every detector missed those even on its own fit rows, so it measured detector
-sensitivity, not the pipeline. That number is now recorded separately
-(``planted_outlier_auprc(..., n_features=3)``) and is not a gate. The second version added
-+8 to every feature; on heavy-tailed Bosch features that moved negative outliers towards the
-median, and good runs with tails past 8 IQR outranked the planted rows. The gate now places
-planted values outside the range of every normal row, whatever the tails.
+History (3 Dec 2026): the first gate (+8 IQR on 3 scaled features) measured sensitivity, not
+the pipeline; the second (+8 or beyond-range in scaled space) could not see scaling or
+label-alignment faults because it worked on already scaled rows. Both were replaced.
 """
 
 from __future__ import annotations
@@ -24,6 +24,26 @@ from forgeguard.eval.metrics import auprc
 
 class ControlFailed(Exception):
     pass
+
+
+def plant_beyond_range(
+    rows: np.ndarray, lo: np.ndarray, hi: np.ndarray, center: np.ndarray
+) -> np.ndarray:
+    """Raw-feature outliers for an end-to-end control: each value goes to ``hi + (hi - lo)``
+    if it lies at or above ``center``, else to ``lo - (hi - lo)`` (missing values go high).
+    ``lo``/``hi`` are the column min/max of the whole table, so planted rows lie outside the
+    range of every real row in every feature, before any scaling."""
+    rows = np.asarray(rows, float)
+    span = np.where(hi > lo, hi - lo, 1.0)
+    up = ~(rows < center)  # NaN compares False, so missing values go high
+    return np.where(up, hi + span, lo - span)
+
+
+def require(value: float, what: str, min_auprc: float = 0.9) -> float:
+    """Raise ``ControlFailed`` unless ``value`` >= ``min_auprc``."""
+    if not value >= min_auprc:
+        raise ControlFailed(f"{what}: planted outliers ranked with AUPRC {value:.3f} < {min_auprc}")
+    return value
 
 
 def planted_outlier_auprc(
@@ -55,19 +75,3 @@ def planted_outlier_auprc(
     s = np.concatenate([score(x_normal), score(planted)])
     y = np.concatenate([np.zeros(len(x_normal)), np.ones(len(planted))])
     return auprc(s, y)
-
-
-def planted_outlier_check(
-    score: Callable[[np.ndarray], np.ndarray],
-    x_normal: np.ndarray,
-    rng: np.random.Generator,
-    min_auprc: float = 0.9,
-) -> float:
-    """Pipeline gate: rows outside the normal range in every feature must rank on top
-    (AUPRC >= ``min_auprc``), else ``ControlFailed``. This tests the pipeline (row alignment,
-    scaling, non-constant scores), not how sensitive a detector is to small faults; use
-    ``planted_outlier_auprc(..., n_features=3)`` for that."""
-    value = planted_outlier_auprc(score, x_normal, rng, beyond_range=True)
-    if not value >= min_auprc:
-        raise ControlFailed(f"planted outliers ranked with AUPRC {value:.3f} < {min_auprc}")
-    return value

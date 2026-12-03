@@ -47,7 +47,7 @@ Numbers copied from `results/hai_baseline/summary.json` (mean ± 95% CI half-wid
 | Detector | AUPRC | Attacks caught (of 5) | False cases per day | Shuffled-label control AUPRC |
 |---|---|---|---|---|
 | Robust z | 0.0100 (seed-independent) | 0 | 0 | 0.0145 ± 0.0005 |
-| ECOD | 0.2462 (seed-independent) | 1 | 0 | 0.0146 ± 0.0006 |
+| ECOD | 0.2462 (seed-independent) | 1 | 0 | 0.0147 ± 0.0006 |
 | Isolation Forest | 0.1108 ± 0.0425 | 3 | 64.8 ± 28.4 | 0.0148 ± 0.0004 |
 
 What it shows: the pipeline, budget and control work (shuffled labels give the base rate).

@@ -25,41 +25,48 @@ the seed CI below does not include this sampling error.
 
 ### Baseline (results/bosch_baseline/summary.json)
 
-Split by time period: fit on good runs from Feb and Aug 2019; test on 840 runs from 2020–2021,
-17 bad (base rate 0.0202). Features per (machine, process) are scaled with training good runs.
-Threshold: 95th percentile of **held-out** 2019 good scores (fit on one 2019 period, score the
-other), so 5% false alarms on good runs is the budget. Final detector fit on all 2019 good
-runs. Five seeds; mean ± 95% CI half-width (robust z has no randomness, so its CI is 0).
-Raw data tied by `dataset_fingerprint` (SHA-256 over every .h5 file) in each results JSON.
+Split by time period: train on 2019 runs; test on 840 runs from 2020–2021, 17 bad (base rate
+0.0202). Inside every (machine, process, 2019 period) group the last 25% of good runs by file
+order are calibration runs (174) and the rest are fit runs (635). Features per (machine,
+process) are scaled with the fit runs. The detector is fit on the fit runs; the threshold is the
+95th percentile of its scores on the calibration runs; the same model scores the test runs. So
+5% false alarms per good run is the budget. Five seeds; mean ± 95% CI half-width (robust z and
+ECOD have no randomness, so their CI is 0). Raw data tied by `dataset_fingerprint` (SHA-256
+over every .h5 file) in each results JSON.
 
 | Detector | AUPRC | Bad runs caught | False alarm rate on test good runs | Shuffled-label AUPRC | 3-feature sensitivity AUPRC |
 |---|---|---|---|---|---|
-| Robust z | 0.2204 | 0.5882 | 0.0595 | 0.0291 ± 0.0098 | 0.3118 ± 0.0343 |
-| ECOD | control failed: no numbers reported | | | | |
-| Isolation Forest | 0.0898 ± 0.0163 | 0.5294 | 0.2066 ± 0.0218 | 0.0285 ± 0.0119 | 0.2063 ± 0.0255 |
+| Robust z | 0.1827 | 0.8235 | 0.2163 | 0.0246 ± 0.0079 | 0.3471 ± 0.0229 |
+| ECOD | 0.0835 | 0.7647 | 0.3815 | 0.0266 ± 0.0116 | 0.2667 ± 0.049 |
+| Isolation Forest | 0.0893 ± 0.012 | 0.7059 | 0.3981 ± 0.0175 | 0.0268 ± 0.0118 | 0.4057 ± 0.0826 |
 
 Fields: `summary.<detector>.auprc`, `.recall_at_threshold`, `.fpr_at_threshold`,
-`.control_auprc_shuffled_labels`, `.sensitivity_planted_3feat_auprc`. ECOD:
-`ecod_control_failed.json` (`reason`: planted outliers ranked with AUPRC 0.886 < 0.9).
+`.control_auprc_shuffled_labels`, `.sensitivity_planted_3feat_auprc`. All three passed the
+end-to-end control (`control_planted_auprc` 1.0).
 
 **Findings (pipeline-level, not RQ results):**
 
-- With a held-out threshold, robust z stays near the budget overall (0.0595), but not in every
-  period: `robust_z_seed0.json` `per_test_period.*.fpr_at_threshold` gives Feb 2020 0.0331,
-  Aug 2020 0.2727, Feb 2021 0.0352, Aug 2021 0.009. Isolation Forest is over budget in every
-  period (seed 0: 0.2022, 0.4444, 0.129, 0.1532). So drift between periods is real, and worst
-  in Aug 2020, but smaller than the first run suggested (see the correction below).
-- ECOD failed the gross-outlier gate. Reasoning: ECOD scores by empirical tail probability,
-  which stops growing once a value is outside the training range; good runs from the held-out
-  2019 period are already outside that range in many features, so they tie with the planted
-  rows. Its threshold would not mean anything under period shift.
-- The 3-feature sensitivity numbers (0.21–0.31) show that a gross change in only 3 of 21
-  features is often not ranked above normal runs from another period.
+- A threshold calibrated on 2019 good runs gives 0.22–0.40 false alarms on 2020–21 good runs,
+  against a 5% budget. It is worst in Aug 2020 (seed 0, `per_test_period.*.fpr_at_threshold`:
+  robust z Feb 2020 0.2684, Aug 2020 0.4747, Feb 2021 0.1261, Aug 2021 0.1351; Isolation Forest
+  0.4118, 0.5556, 0.3431, 0.3423). Normal behaviour drifts between periods; this is the case
+  for per-period recalibration and the ADWIN drift watch (next in the plan).
+- Reasoning, not measured: calibrating on runs from a different period than the fit runs would
+  absorb part of this shift; that is the per-period recalibration task, done with one model.
+- Robust z ranks best (AUPRC 0.1827 against 0.0202). A gross change in only 3 of 21 features
+  is found at AUPRC 0.27–0.41, so small faults on few features will be missed.
 
-**Correction (3 Dec 2026).** The first run (commit `033848a`) set the threshold on the same
-good runs the detector was fitted on, which biases it low. It reported false alarm rates of
-0.5298 (robust z), 0.1616 (ECOD) and 0.5349 (Isolation Forest) and called it all drift. For robust z
-and Isolation Forest most of that was the calibration bias. Those numbers are withdrawn.
+**Corrections (3 Dec 2026).** Withdrawn numbers, in order:
+
+1. Commit `033848a` set the threshold on the rows the detector was fitted on (biased low) and
+   reported false alarm rates 0.5298, 0.1616, 0.5349 (robust z, ECOD, Isolation Forest).
+2. Commit `07ced17` calibrated on the left-out 2019 period but then applied that threshold to a
+   final model fitted on all 2019 runs with different scaling, and it used pyod's ECOD, whose
+   score for a row depends on the other rows scored with it. Its numbers (robust z 0.0595, IF
+   0.2066; ECOD control failed) are withdrawn.
+3. A time-ordered split (fit Feb 2019, calibrate Aug 2019) was run once: Feb 2019 has no M03
+   runs and at most 5 good runs per process, so robust z and Isolation Forest failed the
+   control. Replaced by the per-group split above; no numbers from it are reported.
 
 ## Polito resistance spot welding (checked 3 Dec 2026)
 
@@ -82,50 +89,49 @@ missing and filled with the training median); split by car body, never by weld.
 
 ### Baseline (results/polito_baseline/summary.json)
 
-Five folds by car body (a different car-body partition per seed); detectors fit on the
-training folds' good welds; 18 curve features. Threshold: 95th percentile of **held-out**
-training good scores (4 inner folds by car body inside the training folds). Base rate 0.0400.
+Five folds by car body (a different car-body partition per seed). Inside each outer training
+part, car bodies are split 3:1: the detector is fit on good welds of the 3/4, the threshold is
+the 95th percentile of its scores on good welds of the other 1/4, and the same model scores the
+test fold. 18 curve features. Base rate 0.0400.
 
 | Detector | AUPRC | Faulty welds caught | False alarm rate | Shuffled-label AUPRC | 3-feature sensitivity AUPRC |
 |---|---|---|---|---|---|
-| Robust z | 0.0643 ± 0.0032 | 0.0152 ± 0.0131 | 0.0186 ± 0.0083 | 0.0396 ± 0.0028 | 0.1542 ± 0.0165 |
-| ECOD | 0.0652 ± 0.0003 | 0.1266 | 0.0508 ± 0.0011 | 0.0428 ± 0.0086 | 0.2224 ± 0.009 |
-| Isolation Forest | 0.0676 ± 0.0018 | 0.1013 ± 0.0111 | 0.0441 ± 0.0038 | 0.0417 ± 0.007 | 0.2628 ± 0.009 |
+| Robust z | 0.0629 ± 0.002 | 0.0253 | 0.0277 ± 0.0006 | 0.0427 ± 0.0067 | 0.1302 ± 0.037 |
+| ECOD | 0.0658 ± 0.002 | 0.1241 ± 0.007 | 0.0513 ± 0.0049 | 0.0449 ± 0.0076 | 0.2492 ± 0.0447 |
+| Isolation Forest | 0.0684 ± 0.0014 | 0.1038 ± 0.0514 | 0.0546 ± 0.017 | 0.0452 ± 0.0044 | 0.2486 ± 0.0425 |
 
-All three passed the gross-outlier gate (`control_planted_auprc_min` 1.0, 1.0, 0.9831 ± 0.0135).
+All three passed the end-to-end control (`control_planted_auprc_min` 1.0, 1.0, 0.9966 ± 0.0041).
 
 **Findings:**
 
-- With held-out calibration the false alarm rates sit at or under the 5% budget (ECOD 0.0508,
-  Isolation Forest 0.0441), so car bodies do not shift the welds the way periods shift Bosch.
+- False alarm rates are close to the 5% budget (ECOD 0.0513, Isolation Forest 0.0546, slightly
+  above; robust z 0.0277 below), so car bodies do not shift the welds the way periods shift Bosch.
 - Unsupervised detectors on curve summary statistics are only a little above chance (AUPRC
   about 0.065 against 0.040). Even a gross change in 3 of 18 features is found only at AUPRC
-  0.15–0.26, so these detectors cannot be expected to see subtle weld faults. Next to try
+  0.13–0.25, so these detectors cannot be expected to see subtle weld faults. Next to try
   (reasoning): curve shape features (time to peak force, current plateau length), or a
   supervised model across car bodies, since 79 labelled faults exist.
-- Robust z is weak here partly because `force_max` is quantised: 74% of good welds share one
-  value (measured), so its spread is one quantisation step and ordinary welds get large z.
+- Robust z is weakest partly because `force_max` is quantised: 74% of good welds share one value
+  (measured), so its spread is one quantisation step and ordinary welds get large z.
 
-An earlier version of this run fed the 0/1 `force_missing` flag to the detectors. Its zero
-spread made every missing-force weld an extreme outlier and robust z caught no faults at all.
-The flag is now kept out of the detector inputs; that first run was discarded.
+Earlier versions: the first fed the 0/1 `force_missing` flag to the detectors (robust z caught
+no faults; discarded). Commits `033848a` and `07ced17` used biased or mismatched thresholds and
+pyod's batch-dependent ECOD; their Polito numbers are withdrawn.
 
-## The planted-outlier control (how it changed, 3 Dec 2026)
+## Budget and controls (3 Dec 2026)
 
-Every run now plants outliers among held-out good runs or welds and stops a detector whose
-planted rows are not ranked on top (AUPRC < 0.9). It was changed twice the same day. Each
-change was found from training data only (the control never sees test rows), but test numbers
-from earlier runs had already been seen. The control does not change any threshold or test
-score; it only decides which detectors are reported:
-
-1. First version: +8 IQR on 3 random features. All three detectors failed on Polito even on
-   their own fit rows, so it measured detector sensitivity, not the pipeline. That number is
-   now recorded as `sensitivity_planted_3feat_auprc` and is not a gate.
-2. Second version: +8 IQR on every feature. On Bosch it moved negative outliers towards the
-   median, and good runs with tails beyond 8 IQR outranked the planted rows.
-3. Now: planted values lie outside the range of every held-out normal row in every feature.
-   A scorer that ignores its input rows, or returns constants, still fails it
-   (`tests/test_eval_helpers.py`), and the old version fails the heavy-tail test there.
+- Budget: Bosch runs and Polito welds have no continuous timeline, so the false-alarm budget
+  for these run-level baselines is 5% of good runs or welds, fixed before test results. The
+  per-machine-per-day budget applies to the time-series data (HAI, welding guns).
+- End-to-end control: 20 planted rows (copies of calibration good rows, every raw feature
+  outside the range of all real rows, labelled faulty) pass through the same imputation,
+  scaling, scoring and label indexing; they must reach AUPRC >= 0.9 against calibration good
+  rows or the detector is reported as `control_failed` with no metrics. It fails on constant
+  scores, row/label misalignment, or a scaling step that hides them (`tests/test_eval_helpers.py`).
+  It does not show a detector is fitted well. Two earlier designs worked on already scaled
+  rows and could not see scaling or label faults; they were replaced.
+- ECOD is our own implementation scored against the training ECDF only; it equals pyod's score
+  for a one-row batch (tested), and a row's score no longer depends on the rows scored with it.
 
 ## HAI 21.03 (checked 2 Dec 2026)
 

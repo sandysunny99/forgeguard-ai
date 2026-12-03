@@ -1,6 +1,6 @@
 {
   "python": "3.13.18",
-  "saved_at": "2026-12-03T18:49:02",
+  "saved_at": "2026-12-03T18:57:53",
   "rq": "baseline (Phase 1A, no RQ)",
   "dataset": "Polito resistance spot welding (CC BY-NC 4.0, research only)",
   "dataset_sha256": {
@@ -10,24 +10,24 @@
     "force.csv": "7fb4db697401fcbe6c7710889e52fef322978d8646ba21627d6e68a5a071cba4"
   },
   "split": "GroupKFold k=5 by car body, seeded",
-  "threshold_rule": "quantile 0.95 of held-out training good scores (4 inner car-body folds), per outer fold",
+  "threshold_rule": "quantile 0.95 of good-weld scores on 1/4 of the training car bodies, same model as test, per outer fold",
   "n_features": 18,
   "metrics": {
     "detector": "ecod",
     "seed": 1,
-    "auprc": 0.06481121030670833,
+    "auprc": 0.06806139175276599,
     "recall_at_threshold": 0.12658227848101267,
-    "fpr_at_threshold": 0.049551924090669476,
-    "control_planted_auprc_min": 0.9999999999999999,
-    "sensitivity_planted_3feat_auprc": 0.2239304763901729,
-    "control_auprc_shuffled_labels": 0.050496704195731344,
+    "fpr_at_threshold": 0.045861887190300474,
+    "control_planted_auprc_min": 1.0,
+    "sensitivity_planted_3feat_auprc": 0.2876196824022387,
+    "control_auprc_shuffled_labels": 0.04304197443930356,
     "base_rate": 0.039979757085020245,
     "thresholds_per_fold": [
-      49.60837847385247,
-      49.310120311457716,
-      48.80292510948737,
-      48.52933811871499,
-      49.38679448456731
+      50.163936537273365,
+      53.782597290532976,
+      49.64403585404155,
+      49.68698745846115,
+      50.18815581397453
     ]
   }
 }

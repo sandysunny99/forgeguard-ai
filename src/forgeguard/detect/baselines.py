@@ -50,19 +50,35 @@ class IForest:
 
 
 class ECODDetector:
+    """ECOD (Li et al., TKDE 2022): sum over features of the larger tail -log probability.
+
+    Each row is scored against the training ECDF only, so a row's score does not depend on
+    the other rows scored with it. (pyod's ``ECOD.decision_function`` rebuilds the ECDF from
+    the training rows plus the whole scored batch, so test rows shaped their own scores.)
+    With +1 smoothing this equals pyod's score for a batch of one row.
+    """
+
     name = "ecod"
 
-    def __init__(self, seed: int = 0):  # ECOD is deterministic; seed kept for a uniform API
-        from pyod.models.ecod import ECOD
-
-        self.model = ECOD()
+    def __init__(self, seed: int = 0):  # deterministic; seed kept for a uniform API
+        self.seed = seed
 
     def fit(self, x: np.ndarray) -> ECODDetector:
-        self.model.fit(x)
+        self.sorted_ = np.sort(np.asarray(x, float), axis=0)
         return self
 
     def score(self, x: np.ndarray) -> np.ndarray:
-        return self.model.decision_function(x)
+        x = np.asarray(x, float)
+        n = self.sorted_.shape[0]
+        left = np.empty_like(x)
+        right = np.empty_like(x)
+        for j in range(x.shape[1]):
+            col = self.sorted_[:, j]
+            left[:, j] = np.searchsorted(col, x[:, j], side="right")        # train <= x
+            right[:, j] = n - np.searchsorted(col, x[:, j], side="left")    # train >= x
+        u_l = -np.log((left + 1) / (n + 1))
+        u_r = -np.log((right + 1) / (n + 1))
+        return np.maximum(u_l, u_r).sum(axis=1)
 
 
 def make(name: str, seed: int = 0, **kw):
