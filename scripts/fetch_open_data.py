@@ -2,7 +2,7 @@
 
   python scripts/fetch_open_data.py hai                 # HAI 21.03 train1 + test1 (~25 MB)
   python scripts/fetch_open_data.py polito              # spot-welding curves (CC BY-NC)
-  python scripts/fetch_open_data.py bosch               # full Bosch CNC set via git clone (~0.9 GB, 1,702 runs)
+  python scripts/fetch_open_data.py bosch               # Bosch CNC, pinned git clone (~0.9 GB, 1,702 runs)
   python scripts/fetch_open_data.py bosch --sample --machine M01 --op OP01 --limit 20
 
 Zenodo (welding guns, 5.3 GB) and IEEE DataPort (Faramondi) need a browser download; see
@@ -26,7 +26,9 @@ GH = "https://raw.githubusercontent.com"
 HAI = [f"{GH}/icsdataset/hai/master/hai-21.03/{f}" for f in ("train1.csv.gz", "test1.csv.gz")]
 POLITO = [f"{GH}/smartdatapolito/resistance_spot_welding_dataset/main/{f}.csv"
           for f in ("labels", "current", "voltage", "force")]
-BOSCH_API = "https://api.github.com/repos/boschresearch/CNC_Machining/git/trees/main?recursive=1"
+BOSCH_URL = "https://github.com/boschresearch/CNC_Machining"
+BOSCH_COMMIT = "d60581d6a3ab6015dcc5488c3d76112bb8e1bcb1"  # the commit the Phase 1A results used
+BOSCH_API = f"https://api.github.com/repos/boschresearch/CNC_Machining/git/trees/{BOSCH_COMMIT}?recursive=1"
 
 
 def get(url: str, dest: Path) -> Path:
@@ -66,15 +68,17 @@ def main() -> None:
     elif not a.sample:
         repo = RAW / "bosch_cnc_repo"
         if not repo.exists():
-            subprocess.run(["git", "clone", "--depth", "1", "https://github.com/boschresearch/CNC_Machining",  # noqa: S603, S607
-                            str(repo)], check=True)
+            subprocess.run(["git", "clone", "--depth", "1", BOSCH_URL, str(repo)], check=True)  # noqa: S603, S607
+        git = ["git", "-C", str(repo)]
+        subprocess.run([*git, "fetch", "--depth", "1", "origin", BOSCH_COMMIT], check=True)  # noqa: S603, S607
+        subprocess.run([*git, "checkout", "--quiet", BOSCH_COMMIT], check=True)  # noqa: S603, S607
         link = RAW / "bosch_cnc"
         if not link.exists():
             try:
                 link.symlink_to(repo / "data", target_is_directory=True)
             except OSError:  # Windows without developer mode cannot make symlinks
                 print(f"could not link; pass --root {repo / 'data'} to experiments/bosch_baseline.py")
-        print(f"done: {link} -> {repo / 'data'} (hashes: git commit in {repo})")
+        print(f"done: {link} -> {repo / 'data'} (pinned to commit {BOSCH_COMMIT[:8]})")
         return
     else:
         folder = RAW / "bosch_cnc"
@@ -83,7 +87,7 @@ def main() -> None:
         want = [t["path"] for t in tree if t["path"].endswith(".h5")
                 and f"/{a.machine}/{a.op}/" in f"/{t['path']}"][: a.limit]
         for p in want:
-            get(f"{GH}/boschresearch/CNC_Machining/main/{p}", folder / p.split("data/", 1)[-1])
+            get(f"{GH}/boschresearch/CNC_Machining/{BOSCH_COMMIT}/{p}", folder / p.split("data/", 1)[-1])
     write_sums(folder)
     print(f"done: {folder}")
 

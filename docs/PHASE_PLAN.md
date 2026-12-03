@@ -31,9 +31,11 @@ Day 1 (3 Dec), in order, each one a commit:
 3. ✅ Polito baseline: split by car body; flag the 284 all-zero force rows; AUPRC with 5 seeds (3 Dec)
 4. ✅ Unit tests for both loaders on 3-row fixtures (no real data in tests) (3 Dec)
 
-Findings so far (details in `docs/DATA_NOTES.md`): a threshold fixed on 2019 Bosch data gives
-16–54% false alarms on 2020–21 good runs, so drift handling is needed; Polito unsupervised
-baselines are near chance, so weld faults need shape features or a supervised model.
+Findings so far (details in `docs/DATA_NOTES.md`): with a held-out threshold, robust z on
+Bosch keeps 0.0595 false alarms overall but 0.27 in Aug 2020, and Isolation Forest is over budget
+in every 2020–21 period, so per-period recalibration is still needed; ECOD failed the planted
+control under period shift. Polito unsupervised baselines are near chance, so weld faults need
+shape features or a supervised model. The first Day 1 numbers (calibration bias) are withdrawn.
 
 Rest of weeks 1–2:
 

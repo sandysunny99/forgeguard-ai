@@ -53,3 +53,14 @@ def sha256_file(path: str | Path, chunk: int = 1 << 20) -> str:
 
 def hash_files(paths: list[str | Path]) -> dict[str, str]:
     return {str(Path(p).name): sha256_file(p) for p in paths}
+
+
+def fingerprint_tree(root: str | Path, pattern: str = "*.h5") -> str:
+    """SHA-256 over the sorted (relative path, file SHA-256) pairs of every matching file.
+
+    Ties a result to the exact files it read, whatever commit or download they came from."""
+    root = Path(root)
+    h = hashlib.sha256()
+    for p in sorted(root.rglob(pattern)):
+        h.update(f"{p.relative_to(root).as_posix()}:{sha256_file(p)}\n".encode())
+    return h.hexdigest()

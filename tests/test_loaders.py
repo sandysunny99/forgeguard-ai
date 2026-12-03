@@ -8,9 +8,11 @@ import pytest
 from forgeguard.data import bosch_cnc, polito, welding_gun
 
 
-def _write_h5(path, n=4000, seed=0, scale=1.0):
+def _write_h5(path, n=4000, seed=0, scale=1.0, sine_hz=None):
     rng = np.random.default_rng(seed)
     x = rng.normal(0, scale, (n, 3)).astype(np.float32)
+    if sine_hz is not None:  # a strong tone on X at a known frequency (2 kHz sampling)
+        x[:, 0] += 20 * np.sin(2 * np.pi * sine_hz * np.arange(n) / bosch_cnc.FS_HZ)
     x[:, 2] -= 1000  # gravity offset on Z, as in the real files
     path.parent.mkdir(parents=True, exist_ok=True)
     with h5py.File(path, "w") as f:
@@ -28,6 +30,14 @@ def test_bosch_parse_and_features(tmp_path):
     assert df["rms_X"].iloc[0] > 2 * df["rms_X"].iloc[1]  # the louder run is the bad one
     bands = [c for c in df.columns if c.startswith("band_") and c.endswith("_X")]
     assert 0.9 < df[bands].iloc[0].sum() <= 1.0 + 1e-9
+
+
+@pytest.mark.parametrize(("hz", "band"), [(300, "band_200_500_X"), (30, "band_0_50_X"), (700, "band_500_1000_X")])
+def test_bosch_band_share_finds_a_known_tone(tmp_path, hz, band):
+    # catches a units bug in the band edges (e.g. bins treated as Hz): the tone lands elsewhere
+    _write_h5(tmp_path / "M01/OP01/good/M01_Aug_2019_OP01_000.h5", sine_hz=hz)
+    row = bosch_cnc.extract_all(tmp_path).iloc[0]
+    assert row[band] > 0.9
     assert bosch_cnc.period_order("Feb_2020") < bosch_cnc.period_order("Aug_2020")
 
 
@@ -63,4 +73,5 @@ def test_welding_code_normalisation_and_time_to_fault(tmp_path):
     t = pd.date_range("2024-01-01", periods=10, freq="1s")
     df = pd.DataFrame({"x": range(10)}, index=t)
     out = welding_gun.add_time_to_fault(df, pre_fault_hours=3 / 3600)
-    assert out["time_to_fault_s"].iloc[-1] == 0 and out["pre_fault"].sum() == 4
+    assert out["time_to_fault_s"].tolist() == [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]  # counts down to the fault
+    assert out["pre_fault"].tolist() == [0] * 6 + [1] * 4                    # last 3 s, inclusive
