@@ -1,0 +1,138 @@
+{
+  "python": "3.13.18",
+  "saved_at": "2026-12-02T19:49:41",
+  "dataset_sha256": {
+    "hai-21.03_train1.csv.gz": "fdd0162315b32817ba665e2cc8990eb09c47c4edc29683a86b11dc9df062b3a9",
+    "hai-21.03_test1.csv.gz": "532de41bed372206941609d05b763958f59abecfd63c8c123649f823452e445e"
+  },
+  "summary": {
+    "robust_z": {
+      "auprc": {
+        "mean": 0.010005927210825973,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "event_recall": {
+        "mean": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "events_detected": {
+        "mean": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "false_cases": {
+        "mean": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "false_cases_per_day": {
+        "mean": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "median_delay_s": {
+        "mean": NaN,
+        "ci95": NaN,
+        "n": 5
+      },
+      "control_auprc_shuffled_labels": {
+        "mean": 0.014543701117838332,
+        "ci95": 0.00045128096647159907,
+        "n": 5
+      },
+      "runtime_s": {
+        "mean": 0.27552435259995034,
+        "ci95": 0.026565187291266574,
+        "n": 5
+      }
+    },
+    "ecod": {
+      "auprc": {
+        "mean": 0.24624076421849111,
+        "ci95": 3.852473895449293e-17,
+        "n": 5
+      },
+      "event_recall": {
+        "mean": 0.2,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "events_detected": {
+        "mean": 1.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "false_cases": {
+        "mean": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "false_cases_per_day": {
+        "mean": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "median_delay_s": {
+        "mean": 33.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "control_auprc_shuffled_labels": {
+        "mean": 0.014642825217933766,
+        "ci95": 0.0005910141969731452,
+        "n": 5
+      },
+      "runtime_s": {
+        "mean": 11.369081562999963,
+        "ci95": 1.3640302264332314,
+        "n": 5
+      }
+    },
+    "isolation_forest": {
+      "auprc": {
+        "mean": 0.11082731755626836,
+        "ci95": 0.04246636723078115,
+        "n": 5
+      },
+      "event_recall": {
+        "mean": 0.6,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "events_detected": {
+        "mean": 3.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "false_cases": {
+        "mean": 32.4,
+        "ci95": 14.198364841065324,
+        "n": 5
+      },
+      "false_cases_per_day": {
+        "mean": 64.8,
+        "ci95": 28.396729682130648,
+        "n": 5
+      },
+      "median_delay_s": {
+        "mean": 38.6,
+        "ci95": 24.900580735396513,
+        "n": 5
+      },
+      "control_auprc_shuffled_labels": {
+        "mean": 0.014839551857133001,
+        "ci95": 0.00040439108021540136,
+        "n": 5
+      },
+      "runtime_s": {
+        "mean": 2.20115155959993,
+        "ci95": 0.2850106997679702,
+        "n": 5
+      }
+    }
+  },
+  "base_rate": 0.014559848151663156,
+  "n_features": 57
+}

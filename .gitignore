@@ -10,6 +10,9 @@ data/index/*
 !data/**/.gitkeep
 results/*
 !results/.gitkeep
+# baseline results JSONs are small and are the source for every reported number
+!results/*_baseline/
+!results/*_baseline/*.json
 manuals/
 *.pdf
 CLAUDE.local.md

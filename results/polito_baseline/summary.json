@@ -1,0 +1,81 @@
+{
+  "python": "3.13.18",
+  "saved_at": "2026-12-03T18:33:44",
+  "dataset_sha256": {
+    "labels.csv": "5f0dc537ac9aceffd6fc1be2b90d68fd2d481c59738097390bb9778b39331007",
+    "current.csv": "0d01cda0b4f5bd280aaeff5676376dda491f78b09b29a651318ce7bd6b1b49c2",
+    "voltage.csv": "7237a046a98b35d041309d3623d909fba153cf5b60a27ace9673af88a6a055e3",
+    "force.csv": "7fb4db697401fcbe6c7710889e52fef322978d8646ba21627d6e68a5a071cba4"
+  },
+  "n_welds": 1976,
+  "n_faulty": 79,
+  "base_rate": 0.039979757085020245,
+  "summary": {
+    "robust_z": {
+      "auprc": {
+        "mean": 0.06434651293103791,
+        "ci95": 0.003223701377059296,
+        "n": 5
+      },
+      "recall_at_threshold": {
+        "mean": 0.025316455696202535,
+        "ci95": 4.815592369311616e-18,
+        "n": 5
+      },
+      "fpr_at_threshold": {
+        "mean": 0.027938850817079596,
+        "ci95": 4.815592369311616e-18,
+        "n": 5
+      },
+      "control_auprc_shuffled_labels": {
+        "mean": 0.042860607066390735,
+        "ci95": 0.005801201387879517,
+        "n": 5
+      }
+    },
+    "ecod": {
+      "auprc": {
+        "mean": 0.06521476650990672,
+        "ci95": 0.00033691055398193975,
+        "n": 5
+      },
+      "recall_at_threshold": {
+        "mean": 0.12658227848101267,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "fpr_at_threshold": {
+        "mean": 0.05081707959936742,
+        "ci95": 0.0010950807491496546,
+        "n": 5
+      },
+      "control_auprc_shuffled_labels": {
+        "mean": 0.046537378922661285,
+        "ci95": 0.004875175772583808,
+        "n": 5
+      }
+    },
+    "isolation_forest": {
+      "auprc": {
+        "mean": 0.06760042383891318,
+        "ci95": 0.0018179291312317388,
+        "n": 5
+      },
+      "recall_at_threshold": {
+        "mean": 0.1240506329113924,
+        "ci95": 0.007027848101265828,
+        "n": 5
+      },
+      "fpr_at_threshold": {
+        "mean": 0.05767000527148129,
+        "ci95": 0.0014337972643049225,
+        "n": 5
+      },
+      "control_auprc_shuffled_labels": {
+        "mean": 0.04703661068922015,
+        "ci95": 0.006603893883144619,
+        "n": 5
+      }
+    }
+  }
+}

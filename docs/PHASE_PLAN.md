@@ -25,11 +25,15 @@ Kaggle/Colab/Codespaces or a cloud session, not the PC.
 
 Day 1 (3 Dec), in order, each one a commit:
 
-1. ⬜ `scripts/fetch_open_data.py polito` + `bosch`; run `/check-dataset` on both; write `docs/DATA_NOTES.md`
-2. ⬜ Bosch CNC baseline: features per run, split by time period (train 2019, test 2020–2021),
-   per machine/process normalisation; results JSON with 5 seeds (`experiments/bosch_baseline.py`)
-3. ⬜ Polito baseline: split by car body; flag the 284 all-zero force rows; AUPRC with 5 seeds
-4. ⬜ Unit tests for both loaders on 3-row fixtures (no real data in tests)
+1. ✅ `scripts/fetch_open_data.py polito` + `bosch`; run `/check-dataset` on both; write `docs/DATA_NOTES.md` (3 Dec)
+2. ✅ Bosch CNC baseline: features per run, split by time period (train 2019, test 2020–2021),
+   per machine/process normalisation; results JSON with 5 seeds (`experiments/bosch_baseline.py`) (3 Dec)
+3. ✅ Polito baseline: split by car body; flag the 284 all-zero force rows; AUPRC with 5 seeds (3 Dec)
+4. ✅ Unit tests for both loaders on 3-row fixtures (no real data in tests) (3 Dec)
+
+Findings so far (details in `docs/DATA_NOTES.md`): a threshold fixed on 2019 Bosch data gives
+16–54% false alarms on 2020–21 good runs, so drift handling is needed; Polito unsupervised
+baselines are near chance, so weld faults need shape features or a supervised model.
 
 Rest of weeks 1–2:
 
@@ -37,6 +41,8 @@ Rest of weeks 1–2:
 - ⬜ Welding baselines: robust z, Isolation Forest, ECOD; small TCN autoencoder in a notebook
 - ⬜ Modbus mirror in the lab (pymodbus 3.16 `SimDevice` API) and Modbus read-only polling in the collector
 - ⬜ Replay real welding streams (not only the simulator) through the lab at 10x speed
+- ⬜ Per-period threshold recalibration with the ADWIN drift watch (Bosch finding)
+- ⬜ Polito: curve shape features and a supervised baseline across car bodies
 - ⬜ Merge cases across windows in `forgeguard watch` (`cases.builder.correlate`)
 - **Exit check:** baseline table for HAI, Bosch and welding with mean ± 95% CI over 5 seeds at
   the fixed budget; the lab replays one gun for an hour without gaps.

@@ -57,3 +57,22 @@ def mean_ci95(values: list[float]) -> dict[str, float]:
     t975 = {2: 12.706, 3: 4.303, 4: 3.182, 5: 2.776, 6: 2.571, 7: 2.447, 8: 2.365, 9: 2.306, 10: 2.262}
     half = t975.get(n, 1.96) * v.std(ddof=1) / np.sqrt(n)
     return {"mean": float(v.mean()), "ci95": float(half), "n": n}
+
+
+def run_level_metrics(scores: np.ndarray, y: np.ndarray, threshold: float) -> dict[str, float]:
+    """For datasets of separate runs or welds (Bosch CNC, Polito), not time series.
+
+    The threshold is fixed beforehand from training normal runs; recall and false-positive
+    rate are measured on the test runs.
+    """
+    y = np.asarray(y).astype(int)
+    alarm = np.asarray(scores) > threshold
+    pos, neg = y == 1, y == 0
+    return {
+        "n_test": int(len(y)),
+        "n_test_bad": int(pos.sum()),
+        "auprc": auprc(scores, y) if pos.any() else float("nan"),
+        "recall_at_threshold": float(alarm[pos].mean()) if pos.any() else float("nan"),
+        "fpr_at_threshold": float(alarm[neg].mean()) if neg.any() else float("nan"),
+        "base_rate": float(pos.mean()),
+    }

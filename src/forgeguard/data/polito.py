@@ -19,3 +19,29 @@ def load(folder: str | Path) -> dict[str, pd.DataFrame]:
 def zero_force_rows(force: pd.DataFrame) -> pd.Series:
     curve = force[[c for c in force.columns if c.startswith("Force T-")]]
     return (curve.fillna(0) == 0).all(axis=1)
+
+
+def curve_features(data: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Per-weld features from the three 1000-sample curves.
+
+    All-zero force curves (284 welds) are treated as missing force, not as zero force:
+    their force features are NaN and ``force_missing`` is 1.
+    """
+    import numpy as np
+
+    out = data["labels"][["Car Body", "Welding Spot", "Date", "Fault"]].copy()
+    for name, prefix in (("current", "Current T-"), ("voltage", "Voltage T-"), ("force", "Force T-")):
+        df = data[name]
+        x = df[[c for c in df.columns if c.startswith(prefix)]].to_numpy(float)
+        x = np.nan_to_num(x)
+        on = np.abs(x) > 1e-9
+        out[f"{name}_mean"] = x.mean(axis=1)
+        out[f"{name}_max"] = x.max(axis=1)
+        out[f"{name}_std"] = x.std(axis=1)
+        out[f"{name}_energy"] = (x**2).sum(axis=1)
+        out[f"{name}_active"] = on.sum(axis=1)
+        out[f"{name}_slope"] = np.polyfit(np.arange(x.shape[1]), x.T, 1)[0]
+    zero = zero_force_rows(data["force"]).to_numpy()
+    out["force_missing"] = zero.astype(int)
+    out.loc[zero, [c for c in out.columns if c.startswith("force_") and c != "force_missing"]] = np.nan
+    return out

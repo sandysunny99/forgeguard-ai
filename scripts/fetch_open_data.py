@@ -2,7 +2,8 @@
 
   python scripts/fetch_open_data.py hai                 # HAI 21.03 train1 + test1 (~25 MB)
   python scripts/fetch_open_data.py polito              # spot-welding curves (CC BY-NC)
-  python scripts/fetch_open_data.py bosch --machine M01 --op OP01 --limit 20
+  python scripts/fetch_open_data.py bosch               # full Bosch CNC set via git clone (~0.9 GB, 1,702 runs)
+  python scripts/fetch_open_data.py bosch --sample --machine M01 --op OP01 --limit 20
 
 Zenodo (welding guns, 5.3 GB) and IEEE DataPort (Faramondi) need a browser download; see
 docs/SETUP.md. Each file is saved with its SHA-256 in data/raw/<name>/SHA256SUMS.
@@ -12,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 import urllib.request
 from pathlib import Path
@@ -50,6 +52,7 @@ def main() -> None:
     ap.add_argument("--machine", default="M01")
     ap.add_argument("--op", default="OP01")
     ap.add_argument("--limit", type=int, default=20)
+    ap.add_argument("--sample", action="store_true", help="Bosch: a few files via the GitHub API, not a full clone")
     a = ap.parse_args()
 
     if a.name == "hai":
@@ -60,6 +63,19 @@ def main() -> None:
         folder = RAW / "polito"
         for u in POLITO:
             get(u, folder / u.rsplit("/", 1)[1])
+    elif not a.sample:
+        repo = RAW / "bosch_cnc_repo"
+        if not repo.exists():
+            subprocess.run(["git", "clone", "--depth", "1", "https://github.com/boschresearch/CNC_Machining",  # noqa: S603, S607
+                            str(repo)], check=True)
+        link = RAW / "bosch_cnc"
+        if not link.exists():
+            try:
+                link.symlink_to(repo / "data", target_is_directory=True)
+            except OSError:  # Windows without developer mode cannot make symlinks
+                print(f"could not link; pass --root {repo / 'data'} to experiments/bosch_baseline.py")
+        print(f"done: {link} -> {repo / 'data'} (hashes: git commit in {repo})")
+        return
     else:
         folder = RAW / "bosch_cnc"
         with urllib.request.urlopen(BOSCH_API, timeout=60) as r:  # noqa: S310

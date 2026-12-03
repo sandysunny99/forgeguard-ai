@@ -1,0 +1,66 @@
+"""Loader tests on tiny synthetic fixtures (no real data in the repo)."""
+
+import h5py
+import numpy as np
+import pandas as pd
+import pytest
+
+from forgeguard.data import bosch_cnc, polito, welding_gun
+
+
+def _write_h5(path, n=4000, seed=0, scale=1.0):
+    rng = np.random.default_rng(seed)
+    x = rng.normal(0, scale, (n, 3)).astype(np.float32)
+    x[:, 2] -= 1000  # gravity offset on Z, as in the real files
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with h5py.File(path, "w") as f:
+        f["vibration_data"] = x
+
+
+def test_bosch_parse_and_features(tmp_path):
+    root = tmp_path / "data"
+    _write_h5(root / "M01/OP01/good/M01_Aug_2019_OP01_000.h5")
+    _write_h5(root / "M01/OP01/bad/M01_Feb_2021_OP01_000.h5", seed=1, scale=3.0)
+    df = bosch_cnc.extract_all(root)
+    assert list(df["label"]) == ["bad", "good"]          # sorted path order: bad/ before good/
+    assert set(df["period"]) == {"Aug_2019", "Feb_2021"}
+    assert abs(df["rms_Z"].iloc[1] - 1.0) < 0.1           # gravity offset removed
+    assert df["rms_X"].iloc[0] > 2 * df["rms_X"].iloc[1]  # the louder run is the bad one
+    bands = [c for c in df.columns if c.startswith("band_") and c.endswith("_X")]
+    assert 0.9 < df[bands].iloc[0].sum() <= 1.0 + 1e-9
+    assert bosch_cnc.period_order("Feb_2020") < bosch_cnc.period_order("Aug_2020")
+
+
+def test_bosch_rejects_unknown_name(tmp_path):
+    with pytest.raises(ValueError):
+        bosch_cnc.parse_name(tmp_path / "random.h5")
+
+
+def _polito_fixture(tmp_path):
+    meta = {"Car Body": [0, 0, 1], "Welding Spot": [0, 1, 0], "Date": ["2023-06-13"] * 3}
+    pd.DataFrame({**meta, "Fault": [0, 1, 0]}).to_csv(tmp_path / "labels.csv", index=False)
+    for name, pre in (("current", "Current"), ("voltage", "Voltage"), ("force", "Force")):
+        vals = np.ones((3, 5)) * (2.0 if name != "force" else 1.0)
+        if name == "force":
+            vals[2] = 0.0  # one all-zero force curve
+        cols = {f"{pre} T-{i}": vals[:, i] for i in range(5)}
+        pd.DataFrame({**meta, **cols}).to_csv(tmp_path / f"{name}.csv", index=False)
+    return polito.load(tmp_path)
+
+
+def test_polito_zero_force_is_missing_not_zero(tmp_path):
+    feats = polito.curve_features(_polito_fixture(tmp_path))
+    assert list(feats["force_missing"]) == [0, 0, 1]
+    assert np.isnan(feats.loc[2, "force_mean"]) and feats.loc[0, "force_mean"] == 1.0
+    assert feats.loc[2, "current_mean"] == 2.0           # other curves untouched
+    # control: metadata columns are not counted as curve samples
+    assert polito.zero_force_rows(_polito_fixture(tmp_path)["force"]).tolist() == [False, False, True]
+
+
+def test_welding_code_normalisation_and_time_to_fault(tmp_path):
+    assert welding_gun.normalise_code("E03") == "E003"
+    assert welding_gun.normalise_code("e3") == "E003"
+    t = pd.date_range("2024-01-01", periods=10, freq="1s")
+    df = pd.DataFrame({"x": range(10)}, index=t)
+    out = welding_gun.add_time_to_fault(df, pre_fault_hours=3 / 3600)
+    assert out["time_to_fault_s"].iloc[-1] == 0 and out["pre_fault"].sum() == 4

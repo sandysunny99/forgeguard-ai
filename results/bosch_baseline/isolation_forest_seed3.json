@@ -1,0 +1,65 @@
+{
+  "python": "3.13.18",
+  "saved_at": "2026-12-03T18:34:41",
+  "rq": "Phase 1A baseline (no RQ)",
+  "dataset": "Bosch CNC (boschresearch/CNC_Machining)",
+  "features_sha256": "9fe04d9ac203b0778a75a31d31a90b635c130ff63d3549d0850e4d589dde7115",
+  "split": {
+    "train_periods": [
+      "Feb_2019",
+      "Aug_2019"
+    ],
+    "n_train": 862,
+    "n_fit_good": 809
+  },
+  "threshold_rule": "quantile 0.95 of training good scores",
+  "metrics": {
+    "detector": "isolation_forest",
+    "seed": 3,
+    "threshold": 0.4555193280632819,
+    "n_test": 840,
+    "n_test_bad": 17,
+    "auprc": 0.10730268183061736,
+    "recall_at_threshold": 0.8235294117647058,
+    "fpr_at_threshold": 0.5382746051032807,
+    "base_rate": 0.02023809523809524,
+    "control_auprc_shuffled_labels": 0.01718944215788844,
+    "train_bad_recall_at_threshold": 0.9622641509433962,
+    "runtime_s": 0.48756309099997,
+    "peak_rss_mb": 370.640625
+  },
+  "per_test_period": {
+    "Feb_2020": {
+      "n_test": 272,
+      "n_test_bad": 0,
+      "auprc": NaN,
+      "recall_at_threshold": NaN,
+      "fpr_at_threshold": 0.5220588235294118,
+      "base_rate": 0.0
+    },
+    "Aug_2020": {
+      "n_test": 99,
+      "n_test_bad": 0,
+      "auprc": NaN,
+      "recall_at_threshold": NaN,
+      "fpr_at_threshold": 0.5858585858585859,
+      "base_rate": 0.0
+    },
+    "Feb_2021": {
+      "n_test": 349,
+      "n_test_bad": 8,
+      "auprc": 0.19444870629820604,
+      "recall_at_threshold": 0.75,
+      "fpr_at_threshold": 0.5513196480938416,
+      "base_rate": 0.022922636103151862
+    },
+    "Aug_2021": {
+      "n_test": 120,
+      "n_test_bad": 9,
+      "auprc": 0.5307169021454736,
+      "recall_at_threshold": 0.8888888888888888,
+      "fpr_at_threshold": 0.4954954954954955,
+      "base_rate": 0.075
+    }
+  }
+}

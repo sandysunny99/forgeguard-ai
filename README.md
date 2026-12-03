@@ -57,6 +57,12 @@ matches the problem statement's gap G5. It is one 12-hour test file and one plan
 pipeline check, not evidence for any RQ. HAI has no faults, so it says nothing about
 attack-vs-fault attribution.
 
+## Phase 1A baselines (3 Dec 2026)
+
+Bosch CNC (split by time period) and Polito spot welding (split by car body) baselines,
+with dataset checks, are in [`docs/DATA_NOTES.md`](docs/DATA_NOTES.md). Results JSONs are in
+`results/*_baseline/`.
+
 ## Lab run (manual, 127.0.0.1)
 
 Replay server with three guns, 30 s warm-up, then an off-recipe setpoint write of 4.6 on

@@ -1,0 +1,95 @@
+{
+  "python": "3.13.18",
+  "saved_at": "2026-12-03T18:34:42",
+  "features_sha256": "9fe04d9ac203b0778a75a31d31a90b635c130ff63d3549d0850e4d589dde7115",
+  "train_periods": [
+    "Feb_2019",
+    "Aug_2019"
+  ],
+  "n_test": 840,
+  "n_test_bad": 17,
+  "base_rate": 0.02023809523809524,
+  "summary": {
+    "robust_z": {
+      "auprc": {
+        "mean": 0.2203604121632344,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "recall_at_threshold": {
+        "mean": 0.8823529411764707,
+        "ci95": 1.5409895581797172e-16,
+        "n": 5
+      },
+      "fpr_at_threshold": {
+        "mean": 0.5297691373025516,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "control_auprc_shuffled_labels": {
+        "mean": 0.03701312785115261,
+        "ci95": 0.044685022938773654,
+        "n": 5
+      },
+      "train_bad_recall_at_threshold": {
+        "mean": 0.9811320754716981,
+        "ci95": 0.0,
+        "n": 5
+      }
+    },
+    "ecod": {
+      "auprc": {
+        "mean": 0.0973922135420474,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "recall_at_threshold": {
+        "mean": 0.35294117647058826,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "fpr_at_threshold": {
+        "mean": 0.16160388821385177,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "control_auprc_shuffled_labels": {
+        "mean": 0.03100682265593019,
+        "ci95": 0.028119837882044398,
+        "n": 5
+      },
+      "train_bad_recall_at_threshold": {
+        "mean": 0.8301886792452831,
+        "ci95": 0.0,
+        "n": 5
+      }
+    },
+    "isolation_forest": {
+      "auprc": {
+        "mean": 0.08982860859151347,
+        "ci95": 0.01632277652630701,
+        "n": 5
+      },
+      "recall_at_threshold": {
+        "mean": 0.8235294117647058,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "fpr_at_threshold": {
+        "mean": 0.534872417982989,
+        "ci95": 0.005881070943994644,
+        "n": 5
+      },
+      "control_auprc_shuffled_labels": {
+        "mean": 0.027768861006162916,
+        "ci95": 0.018580662998365218,
+        "n": 5
+      },
+      "train_bad_recall_at_threshold": {
+        "mean": 0.9622641509433961,
+        "ci95": 1.5409895581797172e-16,
+        "n": 5
+      }
+    }
+  }
+}
