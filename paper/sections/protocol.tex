@@ -1,0 +1,30 @@
+\section{Evaluation protocol}\label{sec:protocol}
+
+\textbf{Datasets.}
+HAI 21.03, a hardware-in-the-loop ICS testbed with labelled attacks~\cite{shin2020hai};
+Bosch CNC milling runs (three machines, good and bad runs over 2019--2021)~\cite{tnani2022bosch};
+resistance spot-welding data from a car body shop (Politecnico di Torino, CC BY-NC, research use
+only)~\cite{polito_weld}; and car body-shop welding-gun data (Wang et al.\
+2024)~\cite{wang2024weld}. \pending{welding-gun data download}. Each dataset was measured from
+its files before use (schema, rate, labels, gaps, licence).
+
+\textbf{Splits.} By time period (Bosch: 2019 to fit and calibrate, 2020--2021 to test), by car
+body (Polito), train on the normal training file and test on the attack file (HAI), by gun (welding). Never random rows.
+
+\textbf{False-alarm budget.} Fixed before any test result: one false case per machine per day
+for time series; 5\% of good runs or welds for run-level data.
+
+\textbf{Controls.} Each Bosch and Polito detector run includes an end-to-end planted control: raw rows beyond
+the range of every real row, labelled faulty, passed through the real pipeline. If the planted
+rows do not reach AUPRC $\geq 0.9$ the run is reported as \texttt{control\_failed} with no
+metrics. The HAI smoke run uses a shuffled-label control instead. Supervised runs also train on shuffled labels and must stay near the base rate.
+
+\textbf{Statistics.} Five seeds; mean and 95\% confidence interval ($t$ interval); AUPRC rather
+than AUROC alone~\cite{davis2006prroc}. Every result number in this paper is generated from a named
+field of a results JSON (\texttt{paper/numbers.tex}).
+
+\textbf{Planned RQ evaluations.}
+RQ1/RQ2 on simulated campaigns (three attacker levels, drift faults) and Polito;
+RQ3 on 20 poisoned documents (instruction injection, wrong values, changed text);
+RQ4 on welding PdM with and without the attack gate;
+RQ5 agent team versus fixed pipeline on the same 50 cases (success, tool calls, time).

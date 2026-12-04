@@ -1,0 +1,26 @@
+\section{Setting and threat model}\label{sec:threat}
+
+\textbf{Plant model.} Each machine has signals sampled over time (or per run or per weld) and
+setpoints written by an HMI following a recipe. A passive collector subscribes to OPC~UA nodes
+(and, in the lab, a Modbus mirror) and records each observed setpoint change.
+
+\textbf{Tiers and costs.} Each machine has a tier R0--R3
+(\texttt{configs/tiers.yaml}). The tier sets the cost ratio $c$ of calling an attack a fault
+relative to the reverse (5, 10, 25 and 50 for R0--R3) and the minimum confidence for a report
+to go straight to a person (0.30--0.75). These values were fixed as working decisions before
+any RQ2 result was seen. A ``cannot tell'' decision costs $r=0.3$ (a person checks both sides).
+
+\textbf{Attacker.} Three levels, all run only inside an isolated lab network or on
+127.0.0.1:
+\emph{naive} writes an out-of-range setpoint;
+\emph{insider} writes a plausible value that is off the approved recipe;
+\emph{stealthy} ramps the setpoint in small steps and may spoof the reported measurement
+(MITRE ATT\&CK for ICS T0836 Modify Parameter, T0856 Spoof Reporting
+Message~\cite{attackics}). A blind test set of attacks written by someone outside the project
+is planned. \pending{blind set}
+
+\textbf{Faults.} Wear and drift (electrode caps, tool wear), sensor faults, and labelled bad
+runs or welds in the public datasets.
+
+\textbf{Out of scope.} Responding to an attack (blocking, isolating, restoring setpoints);
+in phases 1--2 the watchdog only reports.

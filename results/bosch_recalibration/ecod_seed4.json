@@ -1,0 +1,160 @@
+{
+  "python": "3.13.18",
+  "saved_at": "2026-12-04T07:53:59",
+  "rq": "plan task 1A.6 (Phase 1A, no RQ)",
+  "dataset": "Bosch CNC (boschresearch/CNC_Machining)",
+  "dataset_fingerprint": "932c603565cf5c1a45be8c060078874a5f0e0b00ccff9865f7caf1ee4eedcf54",
+  "protocol": {
+    "train_periods": [
+      "Feb_2019",
+      "Aug_2019"
+    ],
+    "calibration_fraction_2019": 0.25,
+    "recal_fraction": 0.2,
+    "recal_min": 5,
+    "recal_groups": "machine/period, random sample (seed 1000+seed), labels not used",
+    "n_recal": 172,
+    "n_scored": 668,
+    "n_bad_in_recal_unlabelled": 4,
+    "n_bad_scored": 13,
+    "quantile": 0.95
+  },
+  "metrics": {
+    "detector": "ecod",
+    "seed": 4,
+    "fixed_threshold": 65.9725443704391,
+    "fixed_n_test": 668,
+    "fixed_n_test_bad": 13,
+    "fixed_auprc": 0.08621037098773368,
+    "fixed_recall_at_threshold": 0.6923076923076923,
+    "fixed_fpr_at_threshold": 0.37404580152671757,
+    "fixed_base_rate": 0.019461077844311378,
+    "fixed_control_planted_auprc": 1.0,
+    "fixed_info_planted_vs_test_good_auprc": 0.9954545454545455,
+    "fixed_control_auprc_shuffled_labels": 0.021038249961486157,
+    "threshold_n_test": 668,
+    "threshold_n_test_bad": 13,
+    "threshold_auprc": 0.3877132026899829,
+    "threshold_recall_at_threshold": 0.6153846153846154,
+    "threshold_fpr_at_threshold": 0.044274809160305344,
+    "threshold_base_rate": 0.019461077844311378,
+    "threshold_control_planted_auprc": 0.9929545454545456,
+    "threshold_info_planted_vs_test_good_auprc": 0.9784729445484597,
+    "threshold_control_auprc_shuffled_labels": 0.01977414444038253,
+    "rescale_n_test": 668,
+    "rescale_n_test_bad": 13,
+    "rescale_auprc": 0.12516522400064437,
+    "rescale_recall_at_threshold": 0.6923076923076923,
+    "rescale_fpr_at_threshold": 0.11297709923664122,
+    "rescale_base_rate": 0.019461077844311378,
+    "rescale_control_planted_auprc": 1.0,
+    "rescale_info_planted_vs_test_good_auprc": 1.0,
+    "rescale_control_auprc_shuffled_labels": 0.05937593182098443,
+    "runtime_s": 0.36150644600002124,
+    "peak_rss_mb": 236.81640625
+  },
+  "per_test_period": {
+    "fixed": {
+      "Feb_2020": {
+        "n_test": 217,
+        "n_test_bad": 0,
+        "auprc": null,
+        "recall_at_threshold": null,
+        "fpr_at_threshold": 0.3870967741935484,
+        "base_rate": 0.0
+      },
+      "Aug_2020": {
+        "n_test": 78,
+        "n_test_bad": 0,
+        "auprc": null,
+        "recall_at_threshold": null,
+        "fpr_at_threshold": 0.5384615384615384,
+        "base_rate": 0.0
+      },
+      "Feb_2021": {
+        "n_test": 278,
+        "n_test_bad": 5,
+        "auprc": 0.23751134806440563,
+        "recall_at_threshold": 0.6,
+        "fpr_at_threshold": 0.326007326007326,
+        "base_rate": 0.017985611510791366
+      },
+      "Aug_2021": {
+        "n_test": 95,
+        "n_test_bad": 8,
+        "auprc": 0.27235374919198446,
+        "recall_at_threshold": 0.75,
+        "fpr_at_threshold": 0.3448275862068966,
+        "base_rate": 0.08421052631578947
+      }
+    },
+    "threshold": {
+      "Feb_2020": {
+        "n_test": 217,
+        "n_test_bad": 0,
+        "auprc": null,
+        "recall_at_threshold": null,
+        "fpr_at_threshold": 0.027649769585253458,
+        "base_rate": 0.0
+      },
+      "Aug_2020": {
+        "n_test": 78,
+        "n_test_bad": 0,
+        "auprc": null,
+        "recall_at_threshold": null,
+        "fpr_at_threshold": 0.0641025641025641,
+        "base_rate": 0.0
+      },
+      "Feb_2021": {
+        "n_test": 278,
+        "n_test_bad": 5,
+        "auprc": 0.21617455008759356,
+        "recall_at_threshold": 0.4,
+        "fpr_at_threshold": 0.03296703296703297,
+        "base_rate": 0.017985611510791366
+      },
+      "Aug_2021": {
+        "n_test": 95,
+        "n_test_bad": 8,
+        "auprc": 0.7436716791979949,
+        "recall_at_threshold": 0.75,
+        "fpr_at_threshold": 0.10344827586206896,
+        "base_rate": 0.08421052631578947
+      }
+    },
+    "rescale": {
+      "Feb_2020": {
+        "n_test": 217,
+        "n_test_bad": 0,
+        "auprc": null,
+        "recall_at_threshold": null,
+        "fpr_at_threshold": 0.16589861751152074,
+        "base_rate": 0.0
+      },
+      "Aug_2020": {
+        "n_test": 78,
+        "n_test_bad": 0,
+        "auprc": null,
+        "recall_at_threshold": null,
+        "fpr_at_threshold": 0.0641025641025641,
+        "base_rate": 0.0
+      },
+      "Feb_2021": {
+        "n_test": 278,
+        "n_test_bad": 5,
+        "auprc": 0.1725824132800877,
+        "recall_at_threshold": 0.6,
+        "fpr_at_threshold": 0.040293040293040296,
+        "base_rate": 0.017985611510791366
+      },
+      "Aug_2021": {
+        "n_test": 95,
+        "n_test_bad": 8,
+        "auprc": 0.28901093638162606,
+        "recall_at_threshold": 0.75,
+        "fpr_at_threshold": 0.25287356321839083,
+        "base_rate": 0.08421052631578947
+      }
+    }
+  }
+}

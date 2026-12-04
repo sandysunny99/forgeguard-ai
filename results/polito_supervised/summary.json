@@ -1,0 +1,188 @@
+{
+  "python": "3.13.18",
+  "saved_at": "2026-12-04T08:03:47",
+  "rq": "plan task 1A.7 (Phase 1A, no RQ)",
+  "dataset_sha256": {
+    "labels.csv": "5f0dc537ac9aceffd6fc1be2b90d68fd2d481c59738097390bb9778b39331007",
+    "current.csv": "0d01cda0b4f5bd280aaeff5676376dda491f78b09b29a651318ce7bd6b1b49c2",
+    "voltage.csv": "7237a046a98b35d041309d3623d909fba153cf5b60a27ace9673af88a6a055e3",
+    "force.csv": "7fb4db697401fcbe6c7710889e52fef322978d8646ba21627d6e68a5a071cba4"
+  },
+  "n_welds": 1976,
+  "n_faulty": 79,
+  "base_rate": 0.039979757085020245,
+  "n_features": {
+    "summary": 18,
+    "summary+shape": 51
+  },
+  "summary": {
+    "logreg__summary": {
+      "status": "ok",
+      "auprc": {
+        "mean": 0.12672710988312216,
+        "ci95": 0.005885913905379984,
+        "n": 5
+      },
+      "recall_at_threshold": {
+        "mean": 0.23037974683544302,
+        "ci95": 0.025821962756833305,
+        "n": 5
+      },
+      "fpr_at_threshold": {
+        "mean": 0.050606220347917764,
+        "ci95": 0.004719204535429999,
+        "n": 5
+      },
+      "control_auprc_shuffled_eval_labels": {
+        "mean": 0.04299684612325688,
+        "ci95": 0.006032210985348483,
+        "n": 5
+      },
+      "control_shuffled_train_auprc": {
+        "mean": 0.043394543846420046,
+        "ci95": 0.01579697037325428,
+        "n": 5
+      }
+    },
+    "logreg__summary+shape": {
+      "status": "ok",
+      "auprc": {
+        "mean": 0.21664357158978972,
+        "ci95": 0.01820761296887512,
+        "n": 5
+      },
+      "recall_at_threshold": {
+        "mean": 0.43544303797468353,
+        "ci95": 0.1009909352613746,
+        "n": 5
+      },
+      "fpr_at_threshold": {
+        "mean": 0.05039536109646812,
+        "ci95": 0.013512160494526056,
+        "n": 5
+      },
+      "control_auprc_shuffled_eval_labels": {
+        "mean": 0.04096128523287509,
+        "ci95": 0.005235409476993004,
+        "n": 5
+      },
+      "control_shuffled_train_auprc": {
+        "mean": 0.038194542213748676,
+        "ci95": 0.007811172939378541,
+        "n": 5
+      }
+    },
+    "hgb__summary": {
+      "status": "ok",
+      "auprc": {
+        "mean": 0.4055150329763951,
+        "ci95": 0.01848194382136992,
+        "n": 5
+      },
+      "recall_at_threshold": {
+        "mean": 0.5291139240506328,
+        "ci95": 0.05375270191038064,
+        "n": 5
+      },
+      "fpr_at_threshold": {
+        "mean": 0.05144965735371639,
+        "ci95": 0.008540326076307364,
+        "n": 5
+      },
+      "control_auprc_shuffled_eval_labels": {
+        "mean": 0.046010865538846174,
+        "ci95": 0.014506848870739062,
+        "n": 5
+      },
+      "control_shuffled_train_auprc": {
+        "mean": 0.03753906513335302,
+        "ci95": 0.009802763340840136,
+        "n": 5
+      }
+    },
+    "hgb__summary+shape": {
+      "status": "ok",
+      "auprc": {
+        "mean": 0.3761684477710382,
+        "ci95": 0.023230363090915952,
+        "n": 5
+      },
+      "recall_at_threshold": {
+        "mean": 0.4962025316455696,
+        "ci95": 0.05709450787663143,
+        "n": 5
+      },
+      "fpr_at_threshold": {
+        "mean": 0.048181338956246704,
+        "ci95": 0.016752792629063647,
+        "n": 5
+      },
+      "control_auprc_shuffled_eval_labels": {
+        "mean": 0.047470314567401396,
+        "ci95": 0.015112609245446851,
+        "n": 5
+      },
+      "control_shuffled_train_auprc": {
+        "mean": 0.03927621779964566,
+        "ci95": 0.014088468547494857,
+        "n": 5
+      }
+    },
+    "ecod__summary+shape": {
+      "status": "ok",
+      "auprc": {
+        "mean": 0.06057220746615936,
+        "ci95": 0.0010322492086475411,
+        "n": 5
+      },
+      "recall_at_threshold": {
+        "mean": 0.09873417721518987,
+        "ci95": 0.02582196275683329,
+        "n": 5
+      },
+      "fpr_at_threshold": {
+        "mean": 0.049657353716394306,
+        "ci95": 0.00721958805708343,
+        "n": 5
+      },
+      "control_auprc_shuffled_eval_labels": {
+        "mean": 0.04541506716712394,
+        "ci95": 0.006309252568437354,
+        "n": 5
+      },
+      "control_planted_auprc_min": {
+        "mean": 1.0,
+        "ci95": 0.0,
+        "n": 5
+      }
+    },
+    "isolation_forest__summary+shape": {
+      "status": "ok",
+      "auprc": {
+        "mean": 0.07194706528923187,
+        "ci95": 0.004838745689816938,
+        "n": 5
+      },
+      "recall_at_threshold": {
+        "mean": 0.0810126582278481,
+        "ci95": 0.04097904420276089,
+        "n": 5
+      },
+      "fpr_at_threshold": {
+        "mean": 0.049446494464944646,
+        "ci95": 0.01192798111324111,
+        "n": 5
+      },
+      "control_auprc_shuffled_eval_labels": {
+        "mean": 0.044081724169488856,
+        "ci95": 0.005364254442591151,
+        "n": 5
+      },
+      "control_planted_auprc_min": {
+        "mean": 1.0,
+        "ci95": 0.0,
+        "n": 5
+      }
+    }
+  }
+}

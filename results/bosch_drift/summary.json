@@ -1,0 +1,62 @@
+{
+  "python": "3.13.18",
+  "saved_at": "2026-12-04T07:54:05",
+  "rq": "plan task 1A.8 (Phase 1A, no RQ)",
+  "dataset_fingerprint": "932c603565cf5c1a45be8c060078874a5f0e0b00ccff9865f7caf1ee4eedcf54",
+  "summary": {
+    "robust_z": {
+      "hit_rate": {
+        "mean": 0.10769230769230771,
+        "ci95": 0.05230602712281617,
+        "n": 5
+      },
+      "median_delay_runs": {
+        "mean": 38.2,
+        "ci95": 7.044698250457572,
+        "n": 5
+      },
+      "n_false": {
+        "mean": 1.2,
+        "ci95": 0.5551999999999999,
+        "n": 5
+      },
+      "n_boundaries": 13
+    },
+    "ecod": {
+      "hit_rate": {
+        "mean": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "median_delay_runs": {
+        "mean": null,
+        "ci95": null,
+        "n": 5
+      },
+      "n_false": {
+        "mean": 1.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "n_boundaries": 13
+    },
+    "isolation_forest": {
+      "hit_rate": {
+        "mean": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "median_delay_runs": {
+        "mean": null,
+        "ci95": null,
+        "n": 5
+      },
+      "n_false": {
+        "mean": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "n_boundaries": 13
+    }
+  }
+}

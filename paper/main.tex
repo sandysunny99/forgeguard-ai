@@ -1,0 +1,63 @@
+% ForgeGuard paper draft. Build: latexmk -pdf main.tex (needs TeX Live with IEEEtran).
+% Every result number comes from numbers.tex (scripts/paper_numbers.py); tests/test_paper.py
+% fails if numbers.tex is stale or if a results section types a decimal number by hand.
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\PassOptionsToPackage{hyphens}{url}\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+
+\input{numbers}
+\newcommand{\pending}[1]{\textcolor{orange}{[Pending: #1]}}
+
+\begin{document}
+
+\title{ForgeGuard: Telling Cyber-Attacks from Machine Faults in Body-Shop Sensor Data\\
+with a Read-Only, Gate-Checked Agent Team}
+
+\author{\IEEEauthorblockN{Sandeep}
+\IEEEauthorblockA{M.Tech CSE, SRM Institute of Science and Technology\\
+Guide: Dr.\ C.\ Jothi Kumar}}
+
+\maketitle
+
+\begin{abstract}
+A sensor that leaves its normal range in a car body shop can mean a worn part or a changed
+command. Sending a manipulated setpoint to maintenance as ``wear'' is far more costly than the
+reverse, yet anomaly detectors and predictive-maintenance models report one score and no cause.
+We present ForgeGuard, a watchdog that only reads plant data. It detects anomalies, separates
+command-led from physics-led deviations, makes a cost-aware attack/fault/``cannot tell''
+decision per machine tier, and hands each case to a small team of investigating agents
+(coordinator, security investigator, maintenance investigator, reporter) whose tools are
+read-only queries. A deterministic trust gate, not a language model, decides which report
+reaches which person. This draft reports the phase-1A detector baselines on three public
+datasets under a fixed false-alarm budget with planted-fault or shuffled-label controls;
+\pending{RQ1--RQ5 results after the simulated campaigns and the welding-gun data}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+industrial control systems, fault--attack discrimination, predictive maintenance, false data
+injection, LLM agents, trust gate
+\end{IEEEkeywords}
+
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/threat}
+\input{sections/system}
+\input{sections/protocol}
+\input{sections/results}
+\input{sections/limitations}
+
+\section*{Use of AI tools}
+Code, experiments and this draft were written with Claude Code (Anthropic). Code changes were
+read by separate AI review sessions (a code reviewer and a security auditor) inside the project;
+these are not peer review. Literature searches used Consensus and alphaXiv; how far each source
+was read is recorded in the project's literature notes.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

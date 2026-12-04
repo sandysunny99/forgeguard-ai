@@ -1,0 +1,199 @@
+{
+  "python": "3.13.18",
+  "saved_at": "2026-12-04T07:54:01",
+  "rq": "plan task 1A.6 (Phase 1A, no RQ)",
+  "dataset_fingerprint": "932c603565cf5c1a45be8c060078874a5f0e0b00ccff9865f7caf1ee4eedcf54",
+  "recal_selection": "random per (machine, period) and seed, labels not used",
+  "summary": {
+    "robust_z": {
+      "status": "ok",
+      "fixed_auprc": {
+        "mean": 0.19344406136144626,
+        "ci95": 0.04274295099205059,
+        "n": 5
+      },
+      "fixed_recall_at_threshold": {
+        "mean": 0.8244505494505494,
+        "ci95": 0.05568297357965992,
+        "n": 5
+      },
+      "fixed_fpr_at_threshold": {
+        "mean": 0.21889830490269077,
+        "ci95": 0.008110674851878613,
+        "n": 5
+      },
+      "fixed_control_planted_auprc": {
+        "mean": 1.0,
+        "ci95": 2.0674544428243288e-16,
+        "n": 5
+      },
+      "fixed_info_planted_vs_test_good_auprc": {
+        "mean": 0.9721471523779645,
+        "ci95": 0.023612229154985596,
+        "n": 5
+      },
+      "fixed_control_auprc_shuffled_labels": {
+        "mean": 0.025777520304113323,
+        "ci95": 0.0074573369734823895,
+        "n": 5
+      },
+      "threshold_auprc": {
+        "mean": 0.3636227117268635,
+        "ci95": 0.05942792262756194,
+        "n": 5
+      },
+      "threshold_recall_at_threshold": {
+        "mean": 0.7167582417582417,
+        "ci95": 0.169557801308412,
+        "n": 5
+      },
+      "threshold_fpr_at_threshold": {
+        "mean": 0.07552090955141555,
+        "ci95": 0.026651097192831086,
+        "n": 5
+      },
+      "threshold_control_planted_auprc": {
+        "mean": 1.0,
+        "ci95": 6.891514809414429e-17,
+        "n": 5
+      },
+      "threshold_info_planted_vs_test_good_auprc": {
+        "mean": 0.9830870422653032,
+        "ci95": 0.0192867573225263,
+        "n": 5
+      },
+      "threshold_control_auprc_shuffled_labels": {
+        "mean": 0.031166782665134424,
+        "ci95": 0.01588368254864322,
+        "n": 5
+      },
+      "rescale_auprc": {
+        "mean": 0.18798085899072386,
+        "ci95": 0.08389440557546,
+        "n": 5
+      },
+      "rescale_recall_at_threshold": {
+        "mean": 0.6023351648351649,
+        "ci95": 0.17633463882189523,
+        "n": 5
+      },
+      "rescale_fpr_at_threshold": {
+        "mean": 0.1149453335092033,
+        "ci95": 0.030336476443670452,
+        "n": 5
+      },
+      "rescale_control_planted_auprc": {
+        "mean": 1.0,
+        "ci95": 1.3783029618828858e-16,
+        "n": 5
+      },
+      "rescale_info_planted_vs_test_good_auprc": {
+        "mean": 0.9944083694083694,
+        "ci95": 0.015522366522366585,
+        "n": 5
+      },
+      "rescale_control_auprc_shuffled_labels": {
+        "mean": 0.028317488727911472,
+        "ci95": 0.006845198135646841,
+        "n": 5
+      }
+    },
+    "ecod": {
+      "status": "ok",
+      "fixed_auprc": {
+        "mean": 0.0809071184462182,
+        "ci95": 0.02109562702524983,
+        "n": 5
+      },
+      "fixed_recall_at_threshold": {
+        "mean": 0.751510989010989,
+        "ci95": 0.05966266650851612,
+        "n": 5
+      },
+      "fixed_fpr_at_threshold": {
+        "mean": 0.3778758128794971,
+        "ci95": 0.011523903676474725,
+        "n": 5
+      },
+      "fixed_control_planted_auprc": {
+        "mean": 1.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "fixed_info_planted_vs_test_good_auprc": {
+        "mean": 0.9946623376623377,
+        "ci95": 0.0034851951666011708,
+        "n": 5
+      },
+      "fixed_control_auprc_shuffled_labels": {
+        "mean": 0.024606869437654954,
+        "ci95": 0.009030462180874832,
+        "n": 5
+      },
+      "threshold_auprc": {
+        "mean": 0.3718831892436706,
+        "ci95": 0.19238727957974316,
+        "n": 5
+      },
+      "threshold_recall_at_threshold": {
+        "mean": 0.6752747252747253,
+        "ci95": 0.15770927620157332,
+        "n": 5
+      },
+      "threshold_fpr_at_threshold": {
+        "mean": 0.08560192288330526,
+        "ci95": 0.03181630173210227,
+        "n": 5
+      },
+      "threshold_control_planted_auprc": {
+        "mean": 0.9947770562770565,
+        "ci95": 0.007360824331068787,
+        "n": 5
+      },
+      "threshold_info_planted_vs_test_good_auprc": {
+        "mean": 0.937474714301778,
+        "ci95": 0.06633396013433475,
+        "n": 5
+      },
+      "threshold_control_auprc_shuffled_labels": {
+        "mean": 0.02679769200139359,
+        "ci95": 0.009351370164130495,
+        "n": 5
+      },
+      "rescale_auprc": {
+        "mean": 0.3302976527585405,
+        "ci95": 0.23408915880634476,
+        "n": 5
+      },
+      "rescale_recall_at_threshold": {
+        "mean": 0.7771978021978022,
+        "ci95": 0.14438036564679219,
+        "n": 5
+      },
+      "rescale_fpr_at_threshold": {
+        "mean": 0.12871388632411834,
+        "ci95": 0.014716492422285399,
+        "n": 5
+      },
+      "rescale_control_planted_auprc": {
+        "mean": 1.0,
+        "ci95": 1.3783029618828858e-16,
+        "n": 5
+      },
+      "rescale_info_planted_vs_test_good_auprc": {
+        "mean": 1.0,
+        "ci95": 1.5409895581797172e-16,
+        "n": 5
+      },
+      "rescale_control_auprc_shuffled_labels": {
+        "mean": 0.031059109187013295,
+        "ci95": 0.02126008501668922,
+        "n": 5
+      }
+    },
+    "isolation_forest": {
+      "status": "control_failed",
+      "reason": "seed 1, variant threshold: planted outliers ranked with AUPRC 0.863 < 0.9"
+    }
+  }
+}

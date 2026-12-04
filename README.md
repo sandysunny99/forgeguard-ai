@@ -96,6 +96,15 @@ switch stays on the command line so each switch is logged with a reason. Usage s
 off (`.streamlit/config.toml`); in Docker the dashboard is not on the lab network and is
 published only on 127.0.0.1. Demo cases are marked as simulated on screen.
 
+## Paper draft
+
+`paper/` holds the LaTeX draft (IEEE conference). Every result number is a macro in
+`paper/numbers.tex`, generated from named fields of `results/*/summary.json` by
+`scripts/paper_numbers.py`; `tests/test_paper.py` fails if that file is stale, if the results
+section types a decimal by hand, or if a citation is missing from `refs.bib`. Bibliography
+entries marked VERIFY still need their titles and authors checked against the source.
+`make paper` regenerates the numbers and builds the PDF (needs TeX Live).
+
 ## Plan (8 weeks; detailed tasks, dates and exit checks in [`docs/PHASE_PLAN.md`](docs/PHASE_PLAN.md))
 
 | Weeks | Build |

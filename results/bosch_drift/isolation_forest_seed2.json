@@ -1,0 +1,68 @@
+{
+  "python": "3.13.18",
+  "saved_at": "2026-12-04T07:54:04",
+  "rq": "plan task 1A.8 (Phase 1A, no RQ)",
+  "dataset": "Bosch CNC (boschresearch/CNC_Machining)",
+  "dataset_fingerprint": "932c603565cf5c1a45be8c060078874a5f0e0b00ccff9865f7caf1ee4eedcf54",
+  "protocol": {
+    "delta": 0.002,
+    "window_runs": 50,
+    "value": "log1p(score)",
+    "stream": "per machine, runs not used for fitting, periods in order, random order inside"
+  },
+  "metrics": {
+    "detector": "isolation_forest",
+    "seed": 2,
+    "n_boundaries": 13,
+    "hit_rate": 0.0,
+    "median_delay_runs": null,
+    "n_false": 0,
+    "runtime_s": 0.39497572699997363,
+    "peak_rss_mb": 245.56640625
+  },
+  "per_machine": {
+    "M01": {
+      "n_boundaries": 4,
+      "n_hit": 0,
+      "delays": [],
+      "n_detections": 0,
+      "n_false": 0,
+      "false_points": [],
+      "period_starts": {
+        "Aug_2019": 26,
+        "Feb_2020": 77,
+        "Feb_2021": 135,
+        "Aug_2021": 289
+      }
+    },
+    "M02": {
+      "n_boundaries": 5,
+      "n_hit": 0,
+      "delays": [],
+      "n_detections": 0,
+      "n_false": 0,
+      "false_points": [],
+      "period_starts": {
+        "Aug_2019": 20,
+        "Feb_2020": 85,
+        "Aug_2020": 170,
+        "Feb_2021": 232,
+        "Aug_2021": 365
+      }
+    },
+    "M03": {
+      "n_boundaries": 4,
+      "n_hit": 0,
+      "delays": [],
+      "n_detections": 0,
+      "n_false": 0,
+      "false_points": [],
+      "period_starts": {
+        "Feb_2020": 65,
+        "Aug_2020": 194,
+        "Feb_2021": 231,
+        "Aug_2021": 293
+      }
+    }
+  }
+}

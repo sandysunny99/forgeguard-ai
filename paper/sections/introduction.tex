@@ -1,0 +1,51 @@
+\section{Introduction}\label{sec:intro}
+
+Body-shop equipment such as spot-welding guns, presses and CNC cells is watched by sensors
+that feed predictive maintenance (PdM). When a reading drifts, PdM reads the drift as wear.
+The same reading can follow a changed command: an attacker who rewrites a setpoint produces a
+plant that ``drifts'' towards the new value. In October and November 2026, attacks on
+supermarket refrigeration controllers did exactly this; setpoints were changed and the
+temperature lagged behind~\cite{news_fridge_wiki,news_fridge_thn}. In the automotive sector, the
+2025 attack on Jaguar Land Rover caused major production disruption and \pounds196M of
+cyber-related costs in one quarter~\cite{news_jlr}.
+
+Two errors are possible and they do not cost the same. Calling a fault an attack wastes a
+security analyst's time. Calling an attack a fault sends a technician to replace a part that
+is not broken while the attacker stays in. Small false data injections can also push a
+remaining-useful-life model to report ``no maintenance needed''~\cite{mode2019fdi}. A
+watchdog that only scores anomalies cannot say which error it risks.
+
+ForgeGuard is built around four constraints:
+\begin{enumerate}
+\item \textbf{Read-only.} Nothing in the watchdog writes to a PLC, OPC~UA node or Modbus
+register; a test scans the package for write calls and fails on a planted one.
+\item \textbf{Cost-aware triage with ``cannot tell''.} Each machine has a criticality tier
+with a cost ratio; the decision minimises expected cost and sends uncertain cases to both teams.
+\item \textbf{Agents investigate, they do not decide.} Investigating agents may only call
+read-only tools, for one machine and time span, under a per-case budget; the label, the routing
+and the next steps are set by deterministic code.
+\item \textbf{A deterministic trust gate.} Every claim must cite evidence or a retrieved chunk
+with a matching hash; plant actions in next steps and injected text in retrieved documents
+block or reroute the report.
+\end{enumerate}
+
+\textbf{Research questions.}
+RQ1: do command-channel features (setpoint writes versus the physical response) separate
+attacks from faults better than sensor-only features?
+RQ2: does a calibrated classifier with a ``cannot tell'' band lower the expected cost of
+triage compared with a forced binary decision?
+RQ3: does a deterministic trust gate keep agent reports grounded and stop injected documents
+from changing decisions?
+RQ4: how much does false data injection distort fault prediction, and how much does the
+attack gate recover?
+RQ5: does the investigating agent team beat a fixed pipeline on success, tool calls and time
+per case?
+
+\textbf{Contributions of this draft.}
+(i) A design and open implementation of a read-only attack/fault watchdog with an agent team
+and a deterministic gate (\cref{sec:system});
+(ii) an evaluation protocol with a fixed false-alarm budget, leak-free splits and end-to-end
+planted-fault controls (\cref{sec:protocol});
+(iii) phase-1A detector baselines on three public datasets under that protocol
+(\cref{sec:results}). We do not claim novelty from a search that found nothing; related work
+and how far each source was read are listed in \cref{sec:related}.

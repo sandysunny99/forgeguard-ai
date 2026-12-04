@@ -1,0 +1,28 @@
+\section{Limitations}\label{sec:limits}
+
+\textbf{No RQ evidence yet.} This draft reports detector baselines and a lab demonstration only.
+
+\textbf{The gate checks citations, not faithfulness.} A claim must cite an existing evidence item
+or chunk, but the gate cannot tell whether the claim's text says what the evidence says. Model
+findings are marked and screened for plant actions; RQ3 will measure how often unfaithful claims
+pass.
+
+\textbf{Simulated attacks.} The lab writes are made by us; the blind set written by someone
+outside the project is still to come. None of the public datasets used so far has both: HAI has attacks, Bosch and Polito have faults.
+
+\textbf{Small lab.} Three simulated guns on one host; no Zeek or network-level write source yet,
+so a write's origin is ``unknown'' unless the HMI recipe excludes it.
+
+\textbf{Local model not yet chosen.} The LLM policy is tested with scripted replies; the model
+size depends on the lab PC.
+
+\textbf{Data licences.} Polito data is CC BY-NC and used for research only; maintenance manuals
+are kept in a local index, cited by page and never redistributed.
+
+\section{Conclusion}
+ForgeGuard separates detection, a cost-aware decision and a deterministic gate from the parts
+that use an LLM, so that an agent can investigate a case without being able to change the plant
+or the decision. The phase-1A baselines show that thresholds fixed on one period do not hold on
+later ones and that unsupervised detectors are above chance but weak on welding faults, which shapes the
+next steps: per-period recalibration on known events, supervised PdM where labels exist, and the
+command-channel features of RQ1.

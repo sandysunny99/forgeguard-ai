@@ -1,0 +1,71 @@
+\section{ForgeGuard}\label{sec:system}
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.92\columnwidth}{\small
+collector (read-only) $\rightarrow$ detectors $\rightarrow$ command-vs-physics residuals
+$\rightarrow$ triage (calibrated $p_{\text{attack}}$, cost rule) $\rightarrow$ case builder
+$\rightarrow$ agent team (coordinator, security, maintenance, reporter) $\rightarrow$ trust gate
+$\rightarrow$ security analyst / maintenance technician / both teams / held.
+All steps write to a hash-chained audit log; a kill switch stops the agents only.}}
+\caption{Pipeline. \pending{replace with the architecture drawing}}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Detection}
+Light detectors run on any PC: a robust $z$ score per feature (median and IQR per machine and
+operation, with an IQR floor), ECOD~\cite{li2022ecod} reimplemented so that a row's score does
+not depend on the other rows in its batch, and Isolation Forest~\cite{liu2008iforest}.
+Thresholds are set on held-out normal data scored by the same fitted model that scores the test
+data. ADWIN~\cite{bifet2007adwin} watches detector scores for drift.
+
+\subsection{Command versus physics (RQ1)}
+On normal data we fit a first-order lag model $m_{t+1}=a\,m_t+b\,s_t+c$ between the setpoint
+$s$ and the measurement $m$. A large one-step residual soon after a setpoint write is
+\emph{command-led} (attack-like); a large residual with no recent write is
+\emph{physics-led} (fault-like). Writes are also compared with the approved recipe.
+
+\subsection{Triage with ``cannot tell'' (RQ2)}
+A calibrated classifier (Platt scaling~\cite{platt1999}) gives $p=p_{\text{attack}}$. The
+decision minimises expected cost:
+\begin{equation}
+\text{attack}: 1-p,\qquad \text{fault}: c\,p,\qquad \text{cannot tell}: r .
+\end{equation}
+For tier R3 ($c=50$, $r=0.3$) a fault needs $p<0.006$ and an attack $p>0.7$; everything in
+between goes to a person.
+
+\subsection{Cases}
+Alarm windows of one machine are merged into one case while the incident lasts. A merged case
+keeps its highest attack probability, so a later window in which the machine is still settling
+cannot turn an attack into a fault. Every evidence item has a content hash id.
+
+\subsection{Investigating agent team (RQ5)}
+A \emph{coordinator} plans which investigators run from the triage decision: security for
+``attack'', maintenance for ``fault'', both for ``cannot tell''. If a lone investigator finds
+nothing for its side, the coordinator asks the other one. The \emph{security investigator} may
+read the setpoint-write log, the device card with the approved recipe, ATT\&CK technique names,
+the knowledge index, earlier cases and the time series; the \emph{maintenance investigator} may
+read the time series, work-order history, sensor profiles, the device card, the knowledge index
+and earlier cases. Each call is limited to the case's machine and time span (with a 30-minute look-back),
+counts against one budget per case (6 calls, 60~s), is written to the audit log, and its result
+becomes a cited evidence item. The kill switch is checked before every tool and model call.
+
+Investigators run either as rules (no LLM) or with a local model served on the same machine
+that proposes one tool call at a time as JSON. The model cannot choose the label, the routing
+or the next steps, and its findings are marked as model-written. The \emph{reporter} is
+deterministic: it may move a label towards ``attack'' but never towards ``fault''. The same
+nodes run as a plain loop and as a LangGraph graph; tests check that both give the same plan,
+tool calls and label.
+
+\subsection{Trust gate (RQ3)}
+The gate passes a report only when (1) every claim cites an evidence id or a retrieved chunk
+whose SHA-256 matches the index, (2) the label does not contradict triage (otherwise it becomes
+``cannot tell'' for both teams), (3) the confidence meets the tier minimum, and (4) every next
+step is an allowed check with no plant action. (5) If any chunk the agents \emph{retrieved},
+cited or not, is flagged as possible injected instructions, the case goes to the security
+analyst with the flag shown.
+
+\subsection{Watchdog and dashboard}
+Every event (cases, tool calls, refused tool proposals, kill-switch changes) is appended to a
+hash-chained log that a command verifies. A read-only dashboard shows each case's plan, tool
+calls, findings with their citations and the gate's reasons.

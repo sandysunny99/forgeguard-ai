@@ -10,10 +10,13 @@ data/index/*
 !data/**/.gitkeep
 results/*
 !results/.gitkeep
-# baseline results JSONs are small and are the source for every reported number
-!results/*_baseline/
-!results/*_baseline/*.json
+# experiment results JSONs are small and are the source for every reported number
+# (cases.jsonl and the audit log stay local: they are .jsonl, or under results/audit/)
+!results/*/
+!results/*/*.json
+results/audit/
 manuals/
 *.pdf
 CLAUDE.local.md
 .claude/settings.local.json
+paper/build/

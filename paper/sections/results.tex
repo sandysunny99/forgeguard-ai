@@ -1,0 +1,91 @@
+\section{Results}\label{sec:results}
+% Numbers only through macros from numbers.tex. tests/test_paper.py rejects typed decimals here.
+
+\subsection{Phase 1A: detector baselines (no RQ)}
+These runs check the detection layer and the protocol; they are not evidence for any RQ.
+
+\textbf{Bosch CNC, 2019 $\rightarrow$ 2020--2021.} Test set: \BoschNTest{} runs, of which
+\BoschNTestBad{} are bad (base rate \BoschBaseRate). \Cref{tab:bosch} shows that all three
+detectors exceed the 5\% false-alarm budget on the later periods: the threshold set on 2019
+data does not hold after the machines' behaviour shifts.
+
+\begin{table}[t]
+\centering
+\caption{Bosch CNC, threshold from 2019 calibration runs (5 seeds, mean $\pm$ 95\% CI; robust
+$z$ and ECOD are deterministic, so their CI is zero).}
+\label{tab:bosch}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+Detector & AUPRC & False-alarm rate & Recall \\
+\midrule
+Robust $z$ & \BoschRzAuprc{} $\pm$ \BoschRzAuprcCi & \BoschRzFpr{} $\pm$ \BoschRzFprCi & \BoschRzRecall{} \\
+ECOD & \BoschEcodAuprc{} $\pm$ \BoschEcodAuprcCi & \BoschEcodFpr{} $\pm$ \BoschEcodFprCi & \BoschEcodRecall{} \\
+Isolation Forest & \BoschIfAuprc{} $\pm$ \BoschIfAuprcCi & \BoschIfFpr{} $\pm$ \BoschIfFprCi & \BoschIfRecall{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Resetting the threshold per period.} Recomputing each machine's threshold on a random,
+unlabelled sample of its runs in each new period (\cref{tab:recal}) brings the false-alarm rate
+of robust $z$ from \BoschFixedRzFpr{} to \BoschRecalRzFpr{} and of ECOD from \BoschFixedEcodFpr{}
+to \BoschRecalEcodFpr{}, closer to but still above the 5\% budget; the runs used for the reset
+are never scored. Isolation Forest is reported as \BoschRecalIfStatus{}: its planted
+control did not pass, so no metrics are given.
+
+\begin{table}[t]
+\centering
+\caption{Bosch CNC: fixed 2019 threshold vs.\ per-period threshold reset (5 seeds, mean $\pm$
+95\% CI). Scored on test runs not used for the reset, so the fixed row differs from
+\cref{tab:bosch}.}
+\label{tab:recal}
+\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular}{llccc}
+\toprule
+Detector & Threshold & AUPRC & False-alarm rate & Recall \\
+\midrule
+Robust $z$ & fixed & \BoschFixedRzAuprc{} $\pm$ \BoschFixedRzAuprcCi & \BoschFixedRzFpr{} $\pm$ \BoschFixedRzFprCi & \BoschFixedRzRecall{} $\pm$ \BoschFixedRzRecallCi \\
+ & reset & \BoschRecalRzAuprc{} $\pm$ \BoschRecalRzAuprcCi & \BoschRecalRzFpr{} $\pm$ \BoschRecalRzFprCi & \BoschRecalRzRecall{} $\pm$ \BoschRecalRzRecallCi \\
+ECOD & fixed & \BoschFixedEcodAuprc{} $\pm$ \BoschFixedEcodAuprcCi & \BoschFixedEcodFpr{} $\pm$ \BoschFixedEcodFprCi & \BoschFixedEcodRecall{} $\pm$ \BoschFixedEcodRecallCi \\
+ & reset & \BoschRecalEcodAuprc{} $\pm$ \BoschRecalEcodAuprcCi & \BoschRecalEcodFpr{} $\pm$ \BoschRecalEcodFprCi & \BoschRecalEcodRecall{} $\pm$ \BoschRecalEcodRecallCi \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Can a drift detector find the period changes?} ADWIN on the detector scores found
+\DriftRzHitRate{} $\pm$ \DriftRzHitRateCi{} of the \DriftNBoundaries{} period starts with robust
+$z$, \DriftEcodHitRate{} with ECOD and \DriftIfHitRate{} with Isolation Forest. Threshold resets
+should therefore follow known events (a new period, a tool change), not a drift alarm.
+
+\textbf{Polito welds, split by car body.} \PolitoNWelds{} welds, \PolitoNFaulty{} faulty (base
+rate \PolitoBaseRate). Unsupervised detectors are above chance but weak: AUPRC
+\PolitoRzAuprc{} $\pm$ \PolitoRzAuprcCi, \PolitoEcodAuprc{} $\pm$ \PolitoEcodAuprcCi{} and
+\PolitoIfAuprc{} $\pm$ \PolitoIfAuprcCi{} for robust $z$, ECOD and Isolation Forest, against
+\PolitoRzShuffled--\PolitoIfShuffled{} with shuffled labels; their false-alarm rates are
+\PolitoRzFpr, \PolitoEcodFpr{} and \PolitoIfFpr{} against the 5\% budget. Supervised models
+trained across car bodies do better: gradient boosting on summary features reaches
+\SupHgbSumAuprc{} $\pm$ \SupHgbSumAuprcCi{} (with curve-shape features \SupHgbShapeAuprc{}),
+logistic regression \SupLrSumAuprc{} (\SupLrShapeAuprc{} with shape features). Where fault
+labels exist, the PdM side should be supervised.
+
+\textbf{HAI 21.03 (pipeline smoke test, shuffled-label control).} Base rate \HaiBaseRate.
+Robust $z$: AUPRC \HaiRzAuprc{} (below the base rate), event recall \HaiRzEventRecall.
+ECOD: AUPRC \HaiEcodAuprc{} $\pm$ \HaiEcodAuprcCi, event recall \HaiEcodEventRecall,
+\HaiEcodFalsePerDay{} false cases per day. Isolation Forest: AUPRC \HaiIfAuprc{} $\pm$
+\HaiIfAuprcCi, event recall \HaiIfEventRecall{} $\pm$ \HaiIfEventRecallCi,
+\HaiIfFalsePerDay{} $\pm$ \HaiIfFalsePerDayCi{} false cases per day, so the budget of one false
+case per machine per day set on training data did not hold on test data.
+
+\subsection{Lab run}
+On an OPC~UA replay of three welding guns on 127.0.0.1, one insider write of an off-recipe
+setpoint produced one case. The security investigator read the write log and the device card,
+matched the write to ATT\&CK T0836, and the gate routed the report to the security analyst. A
+later window updated the same case instead of opening a second one; the audit chain verified
+intact. This is a demonstration, not a measurement.
+
+\subsection{Research questions}
+RQ1 (command-channel features): \pending{simulated campaigns, Polito, welding guns}.
+RQ2 (``cannot tell''): \pending{expected-cost comparison}.
+RQ3 (trust gate): \pending{20 poisoned documents}.
+RQ4 (FDI on PdM): \pending{welding-gun data}.
+RQ5 (agent team vs.\ fixed pipeline): \pending{50 cases}.

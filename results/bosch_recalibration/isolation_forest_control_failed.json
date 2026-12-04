@@ -1,0 +1,7 @@
+{
+  "python": "3.13.18",
+  "saved_at": "2026-12-04T07:54:01",
+  "rq": "plan task 1A.6 (Phase 1A, no RQ)",
+  "status": "control_failed",
+  "reason": "seed 1, variant threshold: planted outliers ranked with AUPRC 0.863 < 0.9"
+}

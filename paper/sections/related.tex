@@ -1,0 +1,37 @@
+\section{Related work}\label{sec:related}
+% Access per source is recorded in research/ForgeGuard-AI_incidents_and_literature_review.md
+% (project files): read in full / page read / abstract only. Keep each sentence within it.
+
+\textbf{Telling faults from attacks.}
+Xue et al.\ separate covert, replay and zero-dynamics attacks from faults with detectors on
+both the controller and the plant side, in simulation~\cite{xue2025faults}. Ahsan et al.\
+combine cyber logs with physical measurements~\cite{ahsan2026logs}, and digital twins that
+discriminate attack types have been evaluated on the SWaT and WADI testbeds with simulation in the
+loop~\cite{homaei2026twins}. Cost-aware triage that routes ambiguous cases to a person has been
+proposed for energy systems~\cite{ma2026triage} and, in simulation, for oilfield digital
+twins~\cite{aljumaily2026oilfield}. ForgeGuard follows these ideas, fusing the command channel
+with the physics and routing uncertain cases to people, on run-level and time-series data from
+manufacturing.
+
+\textbf{Attacks on predictive maintenance.}
+Mode et al.\ show that injections of a few hundredths of a percent on three C-MAPSS sensors
+raise the error of a CNN's remaining-useful-life prediction by more than an order of magnitude~\cite{mode2019fdi};
+physical tampering on a fan motor can be classified as an ordinary fault~\cite{mdpi2025fan}.
+RQ4 measures this effect on welding PdM and what an attack gate recovers.
+
+\textbf{LLM agents for maintenance and security.}
+Agentic4PDM checks LLM agents' evidence against contracts in a deterministic host before a
+decision~\cite{agentic4pdm}, and IBM's Condition Insight Agent pairs deterministic evidence
+construction with rule-based verification~\cite{ibmcia}; both are similar in spirit to our
+trust gate. PHMForge reports that
+agents do better with tools that run real algorithms than with retrieved text
+alone~\cite{phmforge}. One detection-first system that uses an LLM only to explain the
+detector's output reports far fewer false-alarm events on HAI than Isolation
+Forest~\cite{detectfirst}. ForgeGuard
+keeps detection and the decision outside the LLM and limits the agents to read-only queries.
+
+\textbf{Evaluation practice.}
+A meta-review of ICS datasets finds that most cover late-stage disruption only and that
+none of the 18 studies it examined reports streaming evaluation~\cite{icsmeta}; splitting within
+one recording changes which sensing modality looks best~\cite{recordingaware}. We split by machine, period, car body or gun, fix
+the false-alarm budget before looking at test results, and add planted-fault controls.
