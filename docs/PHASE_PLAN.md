@@ -3,9 +3,11 @@
 The working plan for building ForgeGuard-AI, phases 1 (detect, triage) and 2 (retrieve,
 investigate, gate), from 3 December 2026 to 28 January 2027 (8 weeks). Pick the next unchecked
 task, build it in a small commit with tests, push, and tick it here. Each phase ends with an
-exit check; do not start the next phase until it passes or the guide agrees to move on.
+exit check; do not start the next phase until it passes or Sandeep agrees to move on.
+The guide's sign-off is not needed (Sandeep, 4 Dec 2026): the RQs and parameters below are our
+working decisions.
 
-Legend: ✅ done · ⬜ to do · 🧑 needs Sandeep (browser, college access, guide) · ⚠ blocked
+Legend: ✅ done · ⬜ to do · 🧑 needs Sandeep (browser, college access) · ⚠ blocked
 
 Useful in Claude Code: `/run-experiment`, `/check-dataset`, `/lab-demo`, `/review`, and the
 skills in `.claude/skills/`. Heavy runs (full welding data, 5 seeds of a neural model) go to
@@ -17,7 +19,12 @@ Given plant sensor data and command (setpoint) traffic, decide per case: **attac
 or **cannot tell**, send it to the right team, and explain it with evidence that a deterministic
 gate has checked. The system never writes to the plant.
 
-## Research questions (from the problem statement; guide to confirm)
+## Research questions (from the problem statement; fixed as working decisions, 4 Dec)
+
+Parameters, also fixed: machine tiers R0–R3 with cost ratio up to 50:1 (`configs/tiers.yaml`),
+at most 1 false case per machine per day (5% of good runs for run-level data), setpoint writes
+detected within 10 s. They are config values, so a later change means re-running only the
+affected experiment.
 
 | RQ | Question | Where it is answered | Week |
 |---|---|---|---|
@@ -48,13 +55,12 @@ gate has checked. The system never writes to the plant.
 | 5 | 31 Dec–6 Jan | 2A | Knowledge index and retrieval |
 | 6 | 7–13 Jan | 2A | Agent nodes, tracing, RQ3 set-up |
 | 7 | 14–20 Jan | 2B | Red team, RQ3, RQ4, RQ5 runs |
-| 8 | 21–28 Jan | 2B | Full evaluation, write-up, guide review |
+| 8 | 21–28 Jan | 2B | Full evaluation, write-up, final review |
 
 ## Waiting on Sandeep (🧑) and the latest useful date
 
 | Item | Needed by | If late |
 |---|---|---|
-| Send the problem statement to Dr. Jothi Kumar; agree title, RQs, tiers, cost ratio, budget | 9 Dec | Build on the current RQs; the parameters are config values and can change later |
 | Download the welding-gun data (Zenodo 7655193, 5.3 GB) into `data/raw/welding_gun/` | 10 Dec | Phase 1B uses Polito + the simulator; RQ1 and RQ4 lose real-gun evidence |
 | Faramondi water HIL (free IEEE login) into `data/raw/faramondi/` | 7 Jan | The external check (week 7) is dropped and stated as a limitation |
 | Manuals (ABB GWT C9, one pneumatic cylinder, Haas mill, SKF bearings) into `manuals/` | 31 Dec | The knowledge index uses ATT&CK for ICS and CISA advisories only |
@@ -66,7 +72,7 @@ gate has checked. The system never writes to the plant.
 
 - ✅ Repo skeleton, pinned stacks, lab, tests, CI, Claude Code layout (2 Dec)
 - ✅ HAI 21.03 smoke run at the fixed false-alarm budget (2 Dec)
-- 🧑 Problem statement to the guide; agree title, RQs and parameters
+- ✅ RQs and parameters fixed as working decisions; no guide sign-off needed (Sandeep, 4 Dec)
 - 🧑 Welding-gun data and Faramondi downloads; see `docs/SETUP.md`
 - 🧑 Manuals into `manuals/`
 - 🧑 PC RAM and GPU into `CLAUDE.local.md`
@@ -152,7 +158,8 @@ Week 4 (holiday week, 3 working days):
 - ⬜ 1B.7 **Cost rule per machine tier** (R0–R3, `configs/tiers.yaml`) with "cannot tell".
 - ⬜ 1B.8 **RQ2 run**: coverage vs wrong-decision rate with and without "cannot tell", at equal
   coverage; 5 seeds.
-- ⬜ 1B.9 🧑 Guide decision on the agent-designed residuals option (could replace RQ5).
+- ⬜ 1B.9 Decision (ours): keep RQ5 as agent vs fixed pipeline; the agent-designed residuals
+  option is a stretch task in week 8 only if RQ1–RQ5 are done.
 - **Exit check (30 Dec):** RQ1 and RQ2 numbers on the blind set; setpoint writes detected
   within 10 s in the lab.
 
@@ -196,8 +203,8 @@ Week 8:
 - ⬜ 2B.6 Full evaluation with 5 seeds and 95% CI for RQ1–RQ5; one results table per RQ.
 - ⬜ 2B.7 `research-integrity-reviewer` pass: every number copied from a results JSON.
 - ⬜ 2B.8 Thesis write-up of phases 1–2; demo video of the lab run.
-- ⬜ 2B.9 🧑 Guide review.
-- **Exit check (28 Jan):** RQ1–RQ5 tables with 5 seeds and 95% CI; audit chain verified; guide review.
+- ⬜ 2B.9 Final review: `research-integrity-reviewer` and `code-reviewer` agents, then Sandeep reads it.
+- **Exit check (28 Jan):** RQ1–RQ5 tables with 5 seeds and 95% CI; audit chain verified; final review done.
 
 ## Risks and fallbacks
 
@@ -207,4 +214,4 @@ Week 8:
 | Drift swamps detection | recalibrated false alarms still far above budget | report drift as a finding; route drift to "cannot tell" instead of alarms |
 | Local LLM too slow on the PC | > 60 s per case | smaller model, or `llm: none` with the fixed pipeline, RQ5 run in the cloud |
 | Unsupervised weld detection stays near chance | 1A.7 AUPRC near the base rate | use the supervised model for the PdM side; keep unsupervised only for attacks |
-| Guide changes an RQ | after 9 Dec | the parameters are config values; re-run only the affected experiment |
+| An RQ or parameter changes later | any time | the parameters are config values; re-run only the affected experiment |

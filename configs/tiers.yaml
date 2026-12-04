@@ -1,4 +1,4 @@
-# Machine criticality tiers. Start values for the guide to approve (problem statement, Q3).
+# Machine criticality tiers. Working values, fixed 4 Dec 2026 (no guide sign-off needed; problem statement Q3).
 # gate_min_confidence: the trust gate sends a report straight to a person only above this.
 # cost_ratio: cost of calling an attack a fault, relative to calling a fault an attack.
 tiers:

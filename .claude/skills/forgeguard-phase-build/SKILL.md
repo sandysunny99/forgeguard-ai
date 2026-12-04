@@ -10,7 +10,7 @@ Repo: https://github.com/sandysunny99/forgeguard-ai (branch `main`). Plan: `docs
 ## Steps
 
 1. **Sync.** Pull `main`. Run `pytest -q` and `ruff check src tests experiments scripts dashboard`. If either fails before you change anything, fix that first and say so.
-2. **Pick one task.** Take the first unchecked item of the current phase in `docs/PHASE_PLAN.md`. Skip items marked 🧑 (they need Sandeep) and say which ones are waiting on him. Do not start the next phase before its exit check passes or the guide agrees.
+2. **Pick one task.** Take the first unchecked item of the current phase in `docs/PHASE_PLAN.md`. Skip items marked 🧑 (they need Sandeep) and say which ones are waiting on him. Do not start the next phase before its exit check passes or Sandeep agrees. The guide's sign-off is not needed.
 3. **Load the right skill first:**
    - lab, collector, injector or agent tools -> `forgeguard-lab-safety`
    - a new or downloaded dataset -> `forgeguard-dataset-check`
