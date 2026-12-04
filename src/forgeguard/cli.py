@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 from pathlib import Path
 
 import numpy as np
@@ -19,7 +20,7 @@ import typer
 from forgeguard.agents.default_tools import Stores, default_registry
 from forgeguard.agents.graph import investigate
 from forgeguard.agents.tools import Budget
-from forgeguard.cases.builder import Case, Evidence
+from forgeguard.cases.builder import Case, CaseTracker, Evidence
 from forgeguard.config import CONFIG_DIR, load_config, load_tiers, tier_of
 from forgeguard.detect.residuals import LagModel, attribution_features, rule_attribution
 from forgeguard.gate.trust_gate import check
@@ -109,6 +110,7 @@ def watch(config: str = "light", warmup_s: float = 120, window_s: float = 30,
                          (f["Setpoint"].min(), f["Setpoint"].max()))
     audit.append("forgeguard", "models_fitted", machines=sorted(models))
 
+    tracker = CaseTracker(cfg["budget"]["merge_gap_s"])   # one incident = one case across windows
     n = 0
     while rounds == 0 or n < rounds:
         n += 1
@@ -131,23 +133,26 @@ def watch(config: str = "light", warmup_s: float = 120, window_s: float = 30,
             label = "attack" if "attack" in verdict else "fault"
             tier = tier_of(m)
             p_attack = 0.9 if label == "attack" else 0.05   # rule baseline; triage model replaces this
-            decision = CostRule(tiers[tier]["cost_ratio"], cfg["triage"]["review_cost"]).decide(p_attack)
             ev = [Evidence("residual", f"max residual z {feats['resid_abs_z'].max():.1f}",
                            {"max_z": float(feats["resid_abs_z"].max())})]
             ev += [Evidence("command", f"setpoint {c['old']} -> {c['new']}", c) for c in cmds]
-            case = Case(m, tier, float(f.index[0].timestamp()), float(f.index[-1].timestamp()),
-                        float(feats["resid_abs_z"].max()), p_attack, decision, ev)
+            case, is_new = tracker.add(Case(m, tier, float(f.index[0].timestamp()), float(f.index[-1].timestamp()),
+                                            float(feats["resid_abs_z"].max()), p_attack, "cannot_tell", ev))
+            decision = CostRule(tiers[tier]["cost_ratio"], cfg["triage"]["review_cost"]).decide(case.p_attack)
+            case.decision = decision
             report = investigate(case, registry, Budget(cfg["agents"]["max_tool_calls"],
                                                        cfg["agents"]["max_seconds"]),
                                  cfg["agents"]["llm"], kill.agents_stopped)
             gate = check(report, case.evidence_ids(), kb.hashes(), decision,
                          tiers[tier]["gate_min_confidence"], kb.injection_flags())
-            row = {"case": case.to_dict(), "gate": gate.to_dict()}
+            row = {"case": case.to_dict(), "gate": gate.to_dict(), "new_case": is_new}
             with out.open("a") as fh:
                 fh.write(json.dumps(row, default=str) + "\n")
-            audit.append("forgeguard", "case", case=case.case_id, decision=decision,
-                         route=gate.route, passed=gate.passed)
-            typer.echo(f"{case.case_id}: {decision} -> {gate.route}")
+            audit.append("forgeguard", "case" if is_new else "case_update", case=case.case_id,
+                         decision=decision, route=gate.route, passed=gate.passed)
+            typer.echo(f"{case.case_id}{'' if is_new else ' (updated)'}: {decision} -> {gate.route}")
+        for closed in tracker.expire(time.time()):
+            audit.append("forgeguard", "case_closed", case=closed.case_id, decision=closed.decision)
 
 
 if __name__ == "__main__":

@@ -115,8 +115,8 @@ Week 1 (rest), in order:
 - ✅ 1A.8 **ADWIN drift watch on scores** (4 Dec; negative: 1 of 13 period starts found; recalibrate on known events instead). Run `detect/drift.py` on the Bosch score stream in
   file order; report where it fires against the true period boundaries. Check: a synthetic
   mean shift is detected within a set delay; no detection on a stationary stream (control).
-- ⬜ 1A.9 Merge cases across windows in `forgeguard watch` (`cases.builder.correlate`). Check:
-  the lab run in the README gives one case, not two.
+- ✅ 1A.9 Merge cases across windows in `forgeguard watch` (4 Dec; `CaseTracker`; the README lab
+  run now gives one case, updated once, not two).
 
 Week 2 (10–16 Dec):
 

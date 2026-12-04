@@ -65,11 +65,14 @@ with dataset checks, are in [`docs/DATA_NOTES.md`](docs/DATA_NOTES.md). Results 
 
 ## Lab run (manual, 127.0.0.1)
 
-Replay server with three guns, 30 s warm-up, then an off-recipe setpoint write of 4.6 on
-`gun_E01`. `forgeguard watch` raised `attack -> security_analyst` (gate passed), then a
-follow-on `cannot_tell -> both_teams` case in the next window while the gun was still
-settling. Cases in different windows are not merged yet (`cases.builder.correlate` is not
-called in `watch`). Audit chain verified intact afterwards.
+4 Dec 2026: replay server with three guns, 30 s warm-up, then one off-recipe setpoint write of
+4.6 on `gun_E01` (insider level). `forgeguard watch` raised one case,
+`attack -> security_analyst` (gate passed). The next 30 s window, while the gun was still
+settling, **updated the same case** (evidence 2 -> 3) instead of opening a second
+`cannot_tell` case as on 2 Dec; the case was closed after the 60 s merge gap. Audit events:
+1 `case`, 1 `case_update`, 1 `case_closed`; `forgeguard verify-audit` reports the chain intact.
+Merging rule: `cases.builder.CaseTracker` (a merged case keeps its highest attack probability,
+so a settling window cannot turn an attack into a fault).
 
 ## Plan (8 weeks; detailed tasks, dates and exit checks in [`docs/PHASE_PLAN.md`](docs/PHASE_PLAN.md))
 
