@@ -71,7 +71,7 @@ follow-on `cannot_tell -> both_teams` case in the next window while the gun was 
 settling. Cases in different windows are not merged yet (`cases.builder.correlate` is not
 called in `watch`). Audit chain verified intact afterwards.
 
-## Plan (8 weeks)
+## Plan (8 weeks; detailed tasks, dates and exit checks in [`docs/PHASE_PLAN.md`](docs/PHASE_PLAN.md))
 
 | Weeks | Build |
 |---|---|

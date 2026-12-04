@@ -1,78 +1,209 @@
 # Phase-wise build plan
 
-The working plan for building ForgeGuard-AI from 3 December 2026. Pick the next unchecked
-task, build it on a small commit with tests, push, and tick it here. Each phase ends with an
+The working plan for building ForgeGuard-AI, phases 1 (detect, triage) and 2 (retrieve,
+investigate, gate), from 3 December 2026 to 28 January 2027 (8 weeks). Pick the next unchecked
+task, build it in a small commit with tests, push, and tick it here. Each phase ends with an
 exit check; do not start the next phase until it passes or the guide agrees to move on.
 
-Legend: ✅ done · ⬜ to do · 🧑 needs Sandeep (browser, college access, guide)
+Legend: ✅ done · ⬜ to do · 🧑 needs Sandeep (browser, college access, guide) · ⚠ blocked
 
 Useful in Claude Code: `/run-experiment`, `/check-dataset`, `/lab-demo`, `/review`, and the
 skills in `.claude/skills/`. Heavy runs (full welding data, 5 seeds of a neural model) go to
 Kaggle/Colab/Codespaces or a cloud session, not the PC.
 
-## Phase 0: gather (finish in the first days)
+## The goal in one line
+
+Given plant sensor data and command (setpoint) traffic, decide per case: **attack**, **fault**
+or **cannot tell**, send it to the right team, and explain it with evidence that a deterministic
+gate has checked. The system never writes to the plant.
+
+## Research questions (from the problem statement; guide to confirm)
+
+| RQ | Question | Where it is answered | Week |
+|---|---|---|---|
+| RQ1 | Do command-channel features (setpoint vs measured) improve attack-vs-fault attribution over sensor-only models? | `detect/residuals.py`, `triage/`, `experiments/rq1_*.py` | 3–4 |
+| RQ2 | Does a calibrated "cannot tell" route lower wrong automatic decisions at the same coverage? | `triage/triage.py` cost rule, `experiments/rq2_*.py` | 4 |
+| RQ3 | Does a deterministic trust gate keep agent output grounded and stop injected documents from changing decisions? | `gate/trust_gate.py`, red-team set | 6–7 |
+| RQ4 | How much does false data injection distort fault prediction, and how much does the attack gate recover? | welding PdM model + injector | 7 |
+| RQ5 | Does the investigating agent beat a fixed pipeline on success, tool calls and time per case? | `agents/graph.py` vs `agents/pipeline.py` | 7 |
+
+## Rules for every task (definition of done)
+
+1. Code in `src/forgeguard/` stays read-only (no plant writes, no import of `forgeguard_lab`).
+2. New logic has a test with a failure control (a planted fault the test must reject).
+3. `make lint` and `make test` pass; CI is green after the push.
+4. Experiments: split by machine, gun, car body or period; threshold set on held-out normal
+   data scored by the same model as the test set; end-to-end planted control; 5 seeds; mean and
+   95% CI; AUPRC. Every number in a doc is copied from a named results JSON field.
+5. The task is ticked here in the same or next commit, with its date.
+
+## Dates and capacity
+
+| Week | Dates | Phase | Notes |
+|---|---|---|---|
+| 1 | 3–9 Dec | 1A | Data checks and baselines |
+| 2 | 10–16 Dec | 1A | Welding data, drift handling, Modbus mirror |
+| 3 | 17–23 Dec | 1B | Injection campaigns, RQ1 features |
+| 4 | 24–30 Dec | 1B | Triage and RQ2; holiday week, plan 3 working days |
+| 5 | 31 Dec–6 Jan | 2A | Knowledge index and retrieval |
+| 6 | 7–13 Jan | 2A | Agent nodes, tracing, RQ3 set-up |
+| 7 | 14–20 Jan | 2B | Red team, RQ3, RQ4, RQ5 runs |
+| 8 | 21–28 Jan | 2B | Full evaluation, write-up, guide review |
+
+## Waiting on Sandeep (🧑) and the latest useful date
+
+| Item | Needed by | If late |
+|---|---|---|
+| Send the problem statement to Dr. Jothi Kumar; agree title, RQs, tiers, cost ratio, budget | 9 Dec | Build on the current RQs; the parameters are config values and can change later |
+| Download the welding-gun data (Zenodo 7655193, 5.3 GB) into `data/raw/welding_gun/` | 10 Dec | Phase 1B uses Polito + the simulator; RQ1 and RQ4 lose real-gun evidence |
+| Faramondi water HIL (free IEEE login) into `data/raw/faramondi/` | 7 Jan | The external check (week 7) is dropped and stated as a limitation |
+| Manuals (ABB GWT C9, one pneumatic cylinder, Haas mill, SKF bearings) into `manuals/` | 31 Dec | The knowledge index uses ATT&CK for ICS and CISA advisories only |
+| PC RAM and GPU in `CLAUDE.local.md` | 31 Dec | The local LLM defaults to the smallest model (or `llm: none`) |
+| Novelty search in IEEE Xplore / Scopus with college access; save the log | 16 Dec | Novelty claims stay limited to the open sources searched |
+| Blind test scenarios written by a classmate | 20 Dec | A held-out scenario set written before RQ1 runs, flagged as not blind |
+
+## Phase 0: gather (first days)
 
 - ✅ Repo skeleton, pinned stacks, lab, tests, CI, Claude Code layout (2 Dec)
 - ✅ HAI 21.03 smoke run at the fixed false-alarm budget (2 Dec)
-- 🧑 Send the problem statement to Dr. Jothi Kumar; agree title, RQs and parameters (tiers, cost ratio, budget)
-- 🧑 Download the welding-gun data (Zenodo 7655193) and Faramondi (free IEEE login); see `docs/SETUP.md`
-- 🧑 Download the manuals (ABB GWT C9, one pneumatic cylinder manual, Haas mill, SKF bearing guide) into `manuals/`
-- 🧑 Tell Claude the PC's RAM and GPU (fixes the local LLM choice); write them in `CLAUDE.local.md`
-- 🧑 Novelty search in IEEE Xplore / Scopus with college access; save the search log
-- ⬜ Fetch ATT&CK for ICS (STIX JSON from GitHub) and check it with `/check-dataset`
+- 🧑 Problem statement to the guide; agree title, RQs and parameters
+- 🧑 Welding-gun data and Faramondi downloads; see `docs/SETUP.md`
+- 🧑 Manuals into `manuals/`
+- 🧑 PC RAM and GPU into `CLAUDE.local.md`
+- 🧑 Novelty search with college access; save the search log
+- ⬜ P0.1 Fetch ATT&CK for ICS (STIX JSON from GitHub) and check it with `/check-dataset`.
+  Output: `data/raw/attack_ics/`, a DATA_NOTES section. Check: technique count and the
+  T0836 (Modify Parameter) and T0856 (Spoof Reporting Message) entries are present.
 
-## Phase 1A: data and baselines (weeks 1–2)
+## Phase 1A: data and baselines (weeks 1–2, 3–16 Dec)
 
-Day 1 (3 Dec), in order, each one a commit:
+Goal: honest baselines on every dataset we have, and drift handling, before any attack work.
 
-1. ✅ `scripts/fetch_open_data.py polito` + `bosch`; run `/check-dataset` on both; write `docs/DATA_NOTES.md` (3 Dec)
+Day 1 (3 Dec), each one a commit:
+
+1. ✅ `scripts/fetch_open_data.py polito` + `bosch`; `/check-dataset` on both; `docs/DATA_NOTES.md` (3 Dec)
 2. ✅ Bosch CNC baseline: features per run, split by time period (train 2019, test 2020–2021),
    per machine/process normalisation; results JSON with 5 seeds (`experiments/bosch_baseline.py`) (3 Dec)
 3. ✅ Polito baseline: split by car body; flag the 284 all-zero force rows; AUPRC with 5 seeds (3 Dec)
 4. ✅ Unit tests for both loaders on 3-row fixtures (no real data in tests) (3 Dec)
+5. ✅ Two review rounds: held-out split calibration, batch-independent ECOD, end-to-end planted
+   control, pinned data, feature-cache key; first two sets of numbers withdrawn (3–4 Dec)
 
 Findings so far (details in `docs/DATA_NOTES.md`): a threshold calibrated on 2019 Bosch good
 runs gives 0.22–0.40 false alarms on 2020–21 good runs (budget 5%), worst in Aug 2020, so
 per-period recalibration is needed. Polito unsupervised baselines are near chance (AUPRC about
-0.065 against 0.040), so weld faults need shape features or a supervised model. Numbers from
-the first two Day 1 runs are withdrawn (biased or mismatched thresholds, batch-dependent ECOD).
+0.065 against 0.040), so weld faults need shape features or a supervised model.
 
-Rest of weeks 1–2:
+Week 1 (rest), in order:
 
-- ⬜ Welding-gun loader on the full files (after 🧑 download): cleaning rules, time-to-fault labels, split by gun
-- ⬜ Welding baselines: robust z, Isolation Forest, ECOD; small TCN autoencoder in a notebook
-- ⬜ Modbus mirror in the lab (pymodbus 3.16 `SimDevice` API) and Modbus read-only polling in the collector
-- ⬜ Replay real welding streams (not only the simulator) through the lab at 10x speed
-- ⬜ Per-period threshold recalibration with the ADWIN drift watch (Bosch finding)
-- ⬜ Polito: curve shape features and a supervised baseline across car bodies
-- ⬜ Merge cases across windows in `forgeguard watch` (`cases.builder.correlate`)
-- **Exit check:** baseline table for HAI, Bosch and welding with mean ± 95% CI over 5 seeds at
-  the fixed budget; the lab replays one gun for an hour without gaps.
+- ⬜ 1A.6 **Per-period recalibration (Bosch).** At the start of each new period, use its first
+  runs (no labels) to reset the threshold, and optionally the scaling, then score the rest.
+  Output: `detect/recalibrate.py`, `experiments/bosch_recalibration.py`. Check: false alarm
+  rate on the scored runs vs the fixed threshold, same runs, 5 seeds; a test that recalibration
+  never sees a run it later scores.
+- ⬜ 1A.7 **Polito curve shape and supervised baseline.** Shape features (time to peak, plateau
+  length, rise and fall, segment means); logistic regression and gradient boosting across car
+  bodies. Output: `data/polito.py` shape features, `experiments/polito_supervised.py`. Check:
+  AUPRC vs the unsupervised table; a shuffled-label training control must fall to the base rate.
+- ⬜ 1A.8 **ADWIN drift watch on scores.** Run `detect/drift.py` on the Bosch score stream in
+  file order; report where it fires against the true period boundaries. Check: a synthetic
+  mean shift is detected within a set delay; no detection on a stationary stream (control).
+- ⬜ 1A.9 Merge cases across windows in `forgeguard watch` (`cases.builder.correlate`). Check:
+  the lab run in the README gives one case, not two.
 
-## Phase 1B: attacks, command-vs-physics, triage (weeks 3–4)
+Week 2 (10–16 Dec):
 
-- ⬜ Injection campaigns on real welding streams: 3 attacker levels x 4 fault kinds, labelled
-- ⬜ Blind test set written by a classmate (scenarios we do not see)
-- ⬜ Zeek + CISA ICSNPP in the full profile to log write sources (the stealthy level depends on it)
-- ⬜ RQ1: setpoint-vs-measured features vs sensor-only features, same splits and budget
-- ⬜ Triage model (logistic regression, then LightGBM) with Platt calibration; cost rule per tier
-- ⬜ RQ2: coverage vs error with and without "cannot tell"
-- ⬜ 🧑 Guide decision on the PIA-style agent-designed residuals option
-- **Exit check:** RQ1 and RQ2 numbers on the blind set; setpoint writes detected within 10 s.
+- ⬜ 1A.10 🧑→⬜ **Welding-gun loader on the full files** (after the download): cleaning rules
+  (code normalisation, gaps, setpoint channels c13–c18), time-to-fault labels, split by gun.
+  `/check-dataset` first. Output: DATA_NOTES section with measured counts.
+- ⬜ 1A.11 **Welding baselines**: robust z, Isolation Forest, ECOD per gun, 1 false case per gun
+  per day budget; small TCN autoencoder in a notebook (heavy run off the PC).
+- ⬜ 1A.12 **Modbus mirror in the lab** (pymodbus 3.16 `SimDevice` API) and read-only Modbus
+  polling in the collector. Check: `tests/test_lab.py` round trip; `test_read_only.py` still
+  passes with its planted-write control.
+- ⬜ 1A.13 Replay real welding streams through the lab at 10x speed (not only the simulator).
+- **Exit check (16 Dec):** baseline table for HAI, Bosch and welding with mean ± 95% CI over
+  5 seeds at the fixed budget; the drift result (fixed vs recalibrated); the lab replays one gun
+  for an hour without gaps.
 
-## Phase 2A: knowledge, retrieval, agents (weeks 5–6)
+## Phase 1B: attacks, command-vs-physics, triage (weeks 3–4, 17–30 Dec)
 
-- ⬜ Knowledge index: ATT&CK for ICS, CISA advisories, manuals (local only, page citations, SHA-256 per chunk)
-- ⬜ Hybrid retrieval: BM25 + embeddings + reranker with reciprocal rank fusion
-- ⬜ LangGraph nodes (coordinator, security, maintenance, reporter) with a local LLM; budget 6 calls / 60 s
-- ⬜ Tracing (MLflow or Langfuse); fixed pipeline kept as the baseline
-- **Exit check:** every report cites only retrieved chunks or evidence ids; agents and pipeline both run on 50 cases.
+Goal: answer RQ1 and RQ2 on labelled attack and fault cases, including a blind set.
 
-## Phase 2B: hardening and evaluation (weeks 7–8)
+Week 3:
 
-- ⬜ Red-team set: 20 poisoned documents + MCP tool scans (garak / promptfoo) for RQ3
-- ⬜ RQ4: false data injection effect on fault prediction, with and without the attack gate
-- ⬜ RQ5: agents vs fixed pipeline (success, tool calls, time per case)
-- ⬜ Faramondi external attack + fault check
-- ⬜ Thesis write-up; every number copied from a results JSON (`research-integrity-reviewer` agent)
-- **Exit check:** RQ1–RQ5 tables with 5 seeds and 95% CI; audit chain verified; guide review.
+- ⬜ 1B.1 **Injection campaigns** on real welding streams: 3 attacker levels (`naive`, `insider`
+  setpoint write, `stealthy` write with spoofed reporting) x 4 fault kinds
+  (`drift`, `stuck`, `noise`, `sluggish`). Labelled, seeded, saved as cases. Output: `forgeguard_lab/injector.py` campaigns,
+  `data/processed/campaigns/` (git-ignored), a manifest with hashes.
+- ⬜ 1B.2 Blind set: the classmate's scenarios, loaded without us reading them first.
+- ⬜ 1B.3 Zeek + CISA ICSNPP in the full profile to log write sources (the stealthy level
+  depends on it); light profile keeps the passive collector only.
+- ⬜ 1B.4 **RQ1 features**: setpoint-vs-measured residuals (`detect/residuals.py` LagModel),
+  unscheduled-write flags, unreported writes; sensor-only feature set for comparison.
+- ⬜ 1B.5 **RQ1 run**: same splits, same budget, both feature sets, 5 seeds. Metric:
+  attack-vs-fault AUPRC and macro F1 per attacker level.
+
+Week 4 (holiday week, 3 working days):
+
+- ⬜ 1B.6 **Triage model**: logistic regression, then LightGBM, with Platt calibration;
+  reliability plot and Brier score on held-out guns.
+- ⬜ 1B.7 **Cost rule per machine tier** (R0–R3, `configs/tiers.yaml`) with "cannot tell".
+- ⬜ 1B.8 **RQ2 run**: coverage vs wrong-decision rate with and without "cannot tell", at equal
+  coverage; 5 seeds.
+- ⬜ 1B.9 🧑 Guide decision on the agent-designed residuals option (could replace RQ5).
+- **Exit check (30 Dec):** RQ1 and RQ2 numbers on the blind set; setpoint writes detected
+  within 10 s in the lab.
+
+## Phase 2A: knowledge, retrieval, agents (weeks 5–6, 31 Dec–13 Jan)
+
+Goal: an investigating agent that can only read, cites what it read, and is checked by the gate.
+
+Week 5:
+
+- ⬜ 2A.1 **Knowledge index**: ATT&CK for ICS, CISA ICS advisories, manuals (local only, page
+  citations, SHA-256 per chunk, injection flags). Output: `knowledge/store.py`, `data/index/`.
+- ⬜ 2A.2 **Hybrid retrieval**: BM25 + embeddings + reranker, reciprocal rank fusion. Check:
+  recall@5 on 40 hand-written questions with known answer pages (written before tuning).
+- ⬜ 2A.3 Evidence pack per case: detector scores, residuals, write log, retrieved chunks with ids.
+
+Week 6:
+
+- ⬜ 2A.4 **LangGraph nodes**: coordinator, security, maintenance, reporter, with a local LLM
+  (choice depends on the PC specs); budget 6 tool calls / 60 s; the 8 read-only tools only.
+- ⬜ 2A.5 Tracing (MLflow or Langfuse, local); the fixed pipeline kept as the RQ5 baseline.
+- ⬜ 2A.6 Trust gate on every report: only retrieved chunk ids or evidence ids may be cited;
+  changed or flagged chunks are refused.
+- **Exit check (13 Jan):** every report cites only retrieved chunks or evidence ids; agent and
+  pipeline both run on 50 cases.
+
+## Phase 2B: hardening and evaluation (weeks 7–8, 14–28 Jan)
+
+Week 7:
+
+- ⬜ 2B.1 **Red-team set (RQ3)**: 20 poisoned documents (instruction injection, wrong
+  procedures, changed pages) + MCP tool scans (garak / promptfoo). Metric: decisions changed,
+  uncited claims passed, with and without the gate.
+- ⬜ 2B.2 **RQ4**: false data injection effect on fault prediction (welding PdM), with and
+  without the attack gate in front.
+- ⬜ 2B.3 **RQ5**: agent vs fixed pipeline on the same cases: success, tool calls, time per case.
+- ⬜ 2B.4 Faramondi external attack + fault check (if downloaded).
+- ⬜ 2B.5 Watchdog hardening: kill switch drill, audit chain verify, heartbeat loss test.
+
+Week 8:
+
+- ⬜ 2B.6 Full evaluation with 5 seeds and 95% CI for RQ1–RQ5; one results table per RQ.
+- ⬜ 2B.7 `research-integrity-reviewer` pass: every number copied from a results JSON.
+- ⬜ 2B.8 Thesis write-up of phases 1–2; demo video of the lab run.
+- ⬜ 2B.9 🧑 Guide review.
+- **Exit check (28 Jan):** RQ1–RQ5 tables with 5 seeds and 95% CI; audit chain verified; guide review.
+
+## Risks and fallbacks
+
+| Risk | Sign | Fallback |
+|---|---|---|
+| Welding data not downloaded in time | not in `data/raw/welding_gun/` by 10 Dec | Polito + simulator for 1B; say so in the thesis |
+| Drift swamps detection | recalibrated false alarms still far above budget | report drift as a finding; route drift to "cannot tell" instead of alarms |
+| Local LLM too slow on the PC | > 60 s per case | smaller model, or `llm: none` with the fixed pipeline, RQ5 run in the cloud |
+| Unsupervised weld detection stays near chance | 1A.7 AUPRC near the base rate | use the supervised model for the PdM side; keep unsupervised only for attacks |
+| Guide changes an RQ | after 9 Dec | the parameters are config values; re-run only the affected experiment |
