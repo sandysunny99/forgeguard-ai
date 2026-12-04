@@ -108,6 +108,29 @@ Fields: `summary.<detector>.<variant>_auprc`, `_recall_at_threshold`, `_fpr_at_t
   test good runs is kept as `info_planted_vs_test_good_auprc`. This change was made after that
   failed control run, before any variant metrics were produced.
 
+### ADWIN drift watch on scores (results/bosch_drift/summary.json, plan task 1A.8)
+
+Per machine, every run not used to fit the 2019 model (2019 calibration runs and all 2020–21
+runs, no labels) in period-then-file order; ADWIN (delta 0.002) on log(1 + score). A period
+start is hit if a detection falls in the next 50 runs (or before the next period starts).
+13 period starts over the three machines. Five seeds.
+
+| Detector | Period starts hit | Median delay (runs) | False detections | False detections, values shuffled within each period |
+|---|---|---|---|---|
+| Robust z | 0.077 (1 of 13) | 42 | 2 | 1.0 ± 0.878 |
+| ECOD | 0 of 13 | n/a | 1 | 1 |
+| Isolation Forest | 0 of 13 | n/a | 0 | 0 |
+
+Fields: `summary.<detector>.hit_rate`, `.median_delay_runs`, `.n_false`,
+`.n_false_shuffled_within_period`, `.n_boundaries`.
+
+**Finding (plan task, not an RQ result):** a score-based drift watch does not find the period
+changes here, although the recalibration result above shows the score level does shift between
+periods. Scores vary too much from run to run for ADWIN at delta 0.002 on streams of about 300
+runs. Delta was fixed before the run and was not tuned afterwards. What to do (reasoning):
+trigger recalibration from known events (maintenance, tool change, the start of a period) and
+keep ADWIN as a backstop, not the trigger.
+
 ## Polito resistance spot welding (checked 3 Dec 2026)
 
 Source: github.com/smartdatapolito/resistance_spot_welding_dataset, CC BY-NC 4.0

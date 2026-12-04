@@ -112,7 +112,7 @@ Week 1 (rest), in order:
   length, rise and fall, segment means); logistic regression and gradient boosting across car
   bodies. Output: `data/polito.py` shape features, `experiments/polito_supervised.py`. Check:
   AUPRC vs the unsupervised table; a shuffled-label training control must fall to the base rate.
-- ⬜ 1A.8 **ADWIN drift watch on scores.** Run `detect/drift.py` on the Bosch score stream in
+- ✅ 1A.8 **ADWIN drift watch on scores** (4 Dec; negative: 1 of 13 period starts found; recalibrate on known events instead). Run `detect/drift.py` on the Bosch score stream in
   file order; report where it fires against the true period boundaries. Check: a synthetic
   mean shift is detected within a set delay; no detection on a stationary stream (control).
 - ⬜ 1A.9 Merge cases across windows in `forgeguard watch` (`cases.builder.correlate`). Check:
