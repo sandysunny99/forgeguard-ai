@@ -96,7 +96,7 @@ per-period recalibration is needed. Polito unsupervised baselines are near chanc
 
 Week 1 (rest), in order:
 
-- ⬜ 1A.6 **Per-period recalibration (Bosch).** At the start of each new period, use its first
+- ✅ 1A.6 **Per-period recalibration (Bosch)** (4 Dec; threshold reset works for robust z and ECOD, still above budget; Isolation Forest failed the control; re-scaling variant needs separate runs). At the start of each new period, use its first
   runs (no labels) to reset the threshold, and optionally the scaling, then score the rest.
   Output: `detect/recalibrate.py`, `experiments/bosch_recalibration.py`. Check: false alarm
   rate on the scored runs vs the fixed threshold, same runs, 5 seeds; a test that recalibration

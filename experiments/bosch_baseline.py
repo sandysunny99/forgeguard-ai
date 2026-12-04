@@ -69,6 +69,19 @@ def load_features(root: Path, cache: Path) -> tuple[pd.DataFrame, str]:
     return pd.read_parquet(cache).reset_index(drop=True), data_fp
 
 
+def calibration_split(df: pd.DataFrame, train_periods: list[str]) -> tuple[np.ndarray, np.ndarray]:
+    """Fit and calibration masks: in each (machine, op, training period) group of good runs, the
+    last CAL_FRACTION by file order (rounded down) calibrate and the rest fit."""
+    train_good = (df["label"] == "good").to_numpy() & np.isin(df["period"], train_periods)
+    cal_rows = np.zeros(len(df), bool)
+    for _, grp in df[train_good].groupby(["machine", "op", "period"]):
+        files = grp.sort_values("file").index.to_numpy()
+        n_cal = int(len(files) * CAL_FRACTION)
+        if n_cal:
+            cal_rows[files[-n_cal:]] = True
+    return train_good & ~cal_rows, cal_rows
+
+
 def fit_model(det: str, seed: int, cfg: dict, x: np.ndarray):
     kw = {}
     if det == "isolation_forest":
@@ -102,14 +115,7 @@ def main() -> None:
     assert_no_leak(df["period"], tr, te)
     period = df["period"].to_numpy()
     good = (df["label"] == "good").to_numpy()
-    train_good = good & np.isin(period, train_periods)
-    cal_rows = np.zeros(len(df), bool)
-    for _, grp in df[train_good].groupby(["machine", "op", "period"]):
-        files = grp.sort_values("file").index.to_numpy()
-        n_cal = int(len(files) * CAL_FRACTION)
-        if n_cal:
-            cal_rows[files[-n_cal:]] = True
-    fit_rows = train_good & ~cal_rows
+    fit_rows, cal_rows = calibration_split(df, train_periods)
     bad_tr = np.flatnonzero(np.isin(period, train_periods) & ~good)
     vals = df[feats].to_numpy(float)
     lo, hi, center = np.nanmin(vals, 0), np.nanmax(vals, 0), np.nanmedian(vals[fit_rows], 0)

@@ -68,6 +68,46 @@ end-to-end control (`control_planted_auprc` 1.0).
    runs and at most 5 good runs per process, so robust z and Isolation Forest failed the
    control. Replaced by the per-group split above; no numbers from it are reported.
 
+### Per-period recalibration (results/bosch_recalibration/summary.json, plan task 1A.6)
+
+Same 2019 model and fixed threshold as the baseline above. In each (machine, test period) group
+the first 20% of runs by file order (at least 5; 172 runs) are used without labels to reset the
+threshold, and are never scored; the other 668 runs (14 bad, base rate 0.0210) are scored by
+every variant. 3 of the 172 recalibration runs are bad (not known to the method). File order is
+assumed to be time order (not verified). Five seeds; detectors without randomness have CI 0.
+
+| Detector | Variant | AUPRC | Bad runs caught | False alarm rate on scored good runs |
+|---|---|---|---|---|
+| Robust z | fixed 2019 threshold | 0.1822 | 0.8571 | 0.2156 |
+| Robust z | per-period threshold | 0.3435 | 0.8571 | 0.1055 |
+| ECOD | fixed 2019 threshold | 0.0684 | 0.7857 | 0.393 |
+| ECOD | per-period threshold | 0.2749 | 0.7857 | 0.0703 |
+| Isolation Forest | control failed: no numbers reported | | | |
+
+Fields: `summary.<detector>.<variant>_auprc`, `_recall_at_threshold`, `_fpr_at_threshold`
+(variant `fixed` or `threshold`). Isolation Forest: `isolation_forest_control_failed.json`
+(`reason`: seed 0, variant threshold, AUPRC 0.878 < 0.9).
+
+**Findings (plan task, not an RQ result):**
+
+- Resetting the threshold per machine and period from the first unlabelled runs cuts false
+  alarms by half (robust z) to more than five times (ECOD) and raises AUPRC, with no loss of
+  recall. ECOD per period (seed 0, `per_test_period.threshold.*.fpr_at_threshold`): Feb 2020
+  0.0415, Aug 2020 0.0897, Feb 2021 0.0842, Aug 2021 0.0814, against 0.4055, 0.5897, 0.348,
+  0.3256 with the fixed threshold. Still above the 5% budget in three of four periods.
+- Robust z per period stays above budget (0.0659–0.1977) and gets worse in Aug 2021 (0.1279 to
+  0.1977), so a threshold reset alone is not enough for it.
+- The `rescale` variant (re-scaling features per period from the same first runs, then the
+  threshold) is in the results files but is **not a fair test**: the same runs set both the
+  scaling and the threshold, so its threshold is biased low (the in-sample bias found on
+  3 Dec). Fix before use: separate runs for scaling and threshold.
+- The control was first run against scored 2020–21 good runs and failed for every detector,
+  even with the fixed threshold that passes in the baseline: drifted good runs outrank planted
+  rows after per-group scaling. It now compares planted runs (which still pass through each
+  variant's threshold and scaling) with the 2019 calibration good runs; the comparison with
+  test good runs is kept as `info_planted_vs_test_good_auprc`. This change was made after that
+  failed control run, before any variant metrics were produced.
+
 ## Polito resistance spot welding (checked 3 Dec 2026)
 
 Source: github.com/smartdatapolito/resistance_spot_welding_dataset, CC BY-NC 4.0
