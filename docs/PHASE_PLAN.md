@@ -96,14 +96,15 @@ Day 1 (3 Dec), each one a commit:
    control, pinned data, feature-cache key; first two sets of numbers withdrawn (3–4 Dec)
 
 Findings so far (details in `docs/DATA_NOTES.md`): a threshold calibrated on 2019 Bosch good
-runs gives 0.22–0.40 false alarms on 2020–21 good runs (budget 5%); resetting it per machine and
-period from the first unlabelled runs cuts that to 0.07 (ECOD) and 0.11 (robust z), still above
-budget. Polito weld faults are not outliers for unsupervised detectors (AUPRC about 0.06–0.08
-against 0.04), but a supervised model across car bodies reaches AUPRC 0.41.
+runs gives 0.22–0.38 false alarms on 2020–21 good runs (budget 5%); resetting it per machine and
+period from a sample of unlabelled runs cuts that to 0.08 (robust z) and 0.09 (ECOD), still
+above budget, and a score-based ADWIN watch does not find the period changes, so resets should
+follow known events. Polito weld faults are not outliers for unsupervised detectors (AUPRC
+about 0.06–0.07 against 0.04), but a supervised model across car bodies reaches AUPRC 0.41.
 
 Week 1 (rest), in order:
 
-- ✅ 1A.6 **Per-period recalibration (Bosch)** (4 Dec; threshold reset works for robust z and ECOD, still above budget; Isolation Forest failed the control; re-scaling variant needs separate runs). At the start of each new period, use its first
+- ✅ 1A.6 **Per-period recalibration (Bosch)** (4 Dec, revised after review; a threshold reset from a random unlabelled sample cuts false alarms to 0.08–0.09, still above budget; Isolation Forest failed the control; re-scaling variant needs separate runs). At the start of each new period, use its first
   runs (no labels) to reset the threshold, and optionally the scaling, then score the rest.
   Output: `detect/recalibrate.py`, `experiments/bosch_recalibration.py`. Check: false alarm
   rate on the scored runs vs the fixed threshold, same runs, 5 seeds; a test that recalibration
@@ -112,7 +113,7 @@ Week 1 (rest), in order:
   length, rise and fall, segment means); logistic regression and gradient boosting across car
   bodies. Output: `data/polito.py` shape features, `experiments/polito_supervised.py`. Check:
   AUPRC vs the unsupervised table; a shuffled-label training control must fall to the base rate.
-- ✅ 1A.8 **ADWIN drift watch on scores** (4 Dec; negative: 1 of 13 period starts found; recalibrate on known events instead). Run `detect/drift.py` on the Bosch score stream in
+- ✅ 1A.8 **ADWIN drift watch on scores** (4 Dec; negative: about 1 of 13 period starts found; recalibrate on known events instead). Run `detect/drift.py` on the Bosch score stream in
   file order; report where it fires against the true period boundaries. Check: a synthetic
   mean shift is detected within a set delay; no detection on a stationary stream (control).
 - ✅ 1A.9 Merge cases across windows in `forgeguard watch` (4 Dec; `CaseTracker`; the README lab

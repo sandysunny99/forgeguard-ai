@@ -89,23 +89,35 @@ def correlate(cases: list[Case], window_s: float = 600.0) -> list[Case]:
 class CaseTracker:
     """Open cases per machine across watch windows.
 
-    ``add`` merges a new window's case into the machine's open case when it starts within
-    ``gap_s`` of that case's end (same case id, so the case is updated, not duplicated);
-    otherwise it opens a new case. ``expire`` closes cases not extended for ``gap_s``."""
+    ``add`` merges a new window's case into the machine's open case (same case id, so the case
+    is updated, not duplicated) when it starts within ``gap_s`` of that case's end, or when the
+    machine also alarmed in the previous window (so a slow investigation between windows cannot
+    split one incident). Otherwise the open case is closed and a new case opens. ``expire``
+    returns every case closed since the last call: replaced ones, and ones not extended in the
+    previous or current window and idle for more than ``gap_s``."""
 
     def __init__(self, gap_s: float):
         self.gap_s = gap_s
         self.open: dict[str, Case] = {}
+        self.last_window: dict[str, int] = {}
+        self._closed: list[Case] = []
 
-    def add(self, case: Case) -> tuple[Case, bool]:
+    def add(self, case: Case, window: int | None = None) -> tuple[Case, bool]:
         cur = self.open.get(case.machine)
-        if cur is not None and case.start_s - cur.end_s <= self.gap_s:
+        adjacent = window is not None and self.last_window.get(case.machine, -10) >= window - 1
+        if window is not None:
+            self.last_window[case.machine] = window
+        if cur is not None and (case.start_s - cur.end_s <= self.gap_s or adjacent):
             return merge_into(cur, case), False
+        if cur is not None:
+            self._closed.append(cur)
         self.open[case.machine] = case
         return case, True
 
-    def expire(self, now_s: float) -> list[Case]:
-        closed = [c for c in self.open.values() if now_s - c.end_s > self.gap_s]
-        for c in closed:
-            del self.open[c.machine]
+    def expire(self, now_s: float, window: int | None = None) -> list[Case]:
+        for m, c in list(self.open.items()):
+            recent = window is not None and self.last_window.get(m, -10) >= window - 1
+            if not recent and now_s - c.end_s > self.gap_s:
+                self._closed.append(self.open.pop(m))
+        closed, self._closed = self._closed, []
         return closed

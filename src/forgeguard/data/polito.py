@@ -46,14 +46,19 @@ def curve_features(data: dict[str, pd.DataFrame]) -> pd.DataFrame:
     return out
 
 
+ACTIVE_FRAC = 0.02       # a curve is "active" where |x| >= 2% of its peak (ignores a noisy baseline)
+RES_CURRENT_FRAC = 0.10  # resistance only where current >= 10% of its peak (no division by ~0)
+
+
 def _shape(x: np.ndarray, prefix: str) -> dict[str, np.ndarray]:
-    """Shape of each row's active part (|x| > 0): timing relative to the active length, and
+    """Shape of each row's active part (|x| >= 2% of peak): timing relative to the active length, and
     levels relative to the peak, so a louder weld with the same shape gives the same values."""
     n_rows, n = x.shape
     out = {k: np.full(n_rows, np.nan) for k in
            ("start", "rise", "t_peak", "plateau", "fall", "seg1", "seg2", "seg3", "trend", "rough")}
     for i in range(n_rows):
-        on = np.flatnonzero(np.abs(x[i]) > 1e-9)
+        peak_all = np.abs(x[i]).max()
+        on = np.flatnonzero(np.abs(x[i]) >= ACTIVE_FRAC * peak_all) if peak_all > 0 else np.array([], int)
         if on.size < 6:
             continue
         a = x[i, on[0] : on[-1] + 1]
@@ -76,7 +81,7 @@ def shape_features(data: dict[str, pd.DataFrame]) -> pd.DataFrame:
 
     Per curve: active start, rise time to 90% of peak, time to peak, plateau fraction (>= 90% of
     peak), fall time, mean of each third relative to the peak, end-minus-start trend, roughness.
-    Dynamic resistance R = voltage / current where current is on: mean, time of its peak, and
+    Dynamic resistance R = voltage / current where current >= 10% of its peak: mean, time of its peak, and
     drop from peak to end relative to the peak (a common weld-quality signal). All-zero force
     curves give NaN force features, as in ``curve_features``.
     """
@@ -90,7 +95,8 @@ def shape_features(data: dict[str, pd.DataFrame]) -> pd.DataFrame:
     i_c, v_c = curves["current"], curves["voltage"]
     r_mean, r_tpk, r_drop = (np.full(len(i_c), np.nan) for _ in range(3))
     for k in range(len(i_c)):
-        on = np.flatnonzero(np.abs(i_c[k]) > 1e-3 * max(np.abs(i_c[k]).max(), 1e-12))
+        peak_i = np.abs(i_c[k]).max()
+        on = np.flatnonzero(np.abs(i_c[k]) >= RES_CURRENT_FRAC * peak_i) if peak_i > 0 else np.array([], int)
         if on.size < 6:
             continue
         r = v_c[k, on] / i_c[k, on]

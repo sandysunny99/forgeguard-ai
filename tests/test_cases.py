@@ -26,7 +26,8 @@ def test_tracker_opens_a_new_case_after_the_gap_and_per_machine():
     _, new_other = tr.add(_case("gun_E02", 131, 160, 0.9, "b"))
     _, new_late = tr.add(_case("gun_E01", 191, 220, 0.05, "c"))   # 61 s after 130: control, must not merge
     assert new_other and new_late
-    assert [c.case_id for c in tr.expire(now_s=270)] == ["gun_E02-131"]   # idle 110 s > 60; E01 only 50 s
+    # the replaced E01 case is reported closed; E02 idle 110 s > 60; the new E01 case only 50 s
+    assert [c.case_id for c in tr.expire(now_s=270)] == ["gun_E01-100", "gun_E02-131"]
     assert list(tr.open) == ["gun_E01"]
 
 
@@ -40,3 +41,22 @@ def test_merge_refuses_other_machines_and_dedups_evidence():
 def test_correlate_uses_the_same_merge():
     cs = correlate([_case("gun_E01", 0, 10, 0.9, "w"), _case("gun_E01", 30, 40, 0.1, "r")], window_s=60)
     assert len(cs) == 1 and cs[0].p_attack == 0.9
+
+
+def test_adjacent_windows_merge_even_after_a_slow_investigation():
+    tr = CaseTracker(gap_s=60)
+    tr.add(_case("gun_E01", 100, 130, 0.9, "write"), window=1)
+    # the investigation took 90 s, so window 2 starts 95 s after the case ended
+    merged, new = tr.add(_case("gun_E01", 225, 255, 0.05, "settling"), window=2)
+    assert not new and merged.end_s == 255 and merged.p_attack == 0.9
+    assert tr.expire(now_s=300, window=2) == []            # alarmed in this window: stays open
+    assert [c.case_id for c in tr.expire(now_s=400, window=4)] == ["gun_E01-100"]  # quiet 2 windows
+
+
+def test_replaced_case_is_reported_closed():
+    tr = CaseTracker(gap_s=60)
+    tr.add(_case("gun_E01", 100, 130, 0.9, "a"), window=1)
+    _, new = tr.add(_case("gun_E01", 500, 530, 0.9, "b"), window=5)   # not adjacent, gap 370 s
+    assert new
+    assert [c.case_id for c in tr.expire(now_s=531, window=5)] == ["gun_E01-100"]
+    assert list(tr.open) == ["gun_E01"] and tr.open["gun_E01"].case_id == "gun_E01-500"

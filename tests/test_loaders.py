@@ -105,3 +105,14 @@ def test_polito_shape_features_on_a_known_trapezoid():
     assert r1["shape_current_start"] == pytest.approx(0.30)
     assert r1["shape_current_plateau"] == pytest.approx(r0["shape_current_plateau"])
     assert np.isnan(r1["shape_force_rise"])                       # all-zero force -> missing
+
+
+def test_polito_shape_ignores_noisy_baseline_and_tiny_current():
+    n = 100
+    cur = np.full(n, 1e-4)                                  # noisy, non-zero baseline
+    cur[20:80] = np.r_[0.002, np.linspace(0.2, 1, 9), np.ones(40), np.linspace(1, 0.2, 10)]
+    volt = 2.0 * cur
+    volt[20] = 0.5                                          # 0.5 / 0.002 = 250: a near-zero-current spike
+    r = polito.shape_features(_curves([(cur, volt, cur)])).iloc[0]
+    assert r["shape_current_start"] == pytest.approx(0.21)  # baseline and the 0.002 sample are not "active"
+    assert r["res_mean"] == pytest.approx(2.0)              # the spike at tiny current is excluded

@@ -70,66 +70,74 @@ end-to-end control (`control_planted_auprc` 1.0).
 
 ### Per-period recalibration (results/bosch_recalibration/summary.json, plan task 1A.6)
 
-Same 2019 model and fixed threshold as the baseline above. In each (machine, test period) group
-the first 20% of runs by file order (at least 5; 172 runs) are used without labels to reset the
-threshold, and are never scored; the other 668 runs (14 bad, base rate 0.0210) are scored by
-every variant. 3 of the 172 recalibration runs are bad (not known to the method). File order is
-assumed to be time order (not verified). Five seeds; detectors without randomness have CI 0.
+Same 2019 model and fixed threshold as the baseline above. In each (machine, test period)
+group a random 20% of runs (at least 5; 172 runs; a new sample per seed) are used **without
+labels** to reset the threshold, and are never scored; the other 668 runs are scored by every
+variant (13–16 bad runs depending on the seed, `protocol.n_bad_scored` in each seed file).
+1–4 of the recalibration runs are bad, unknown to the method. A random sample stands in for
+"the first runs after a change": no label-free time order exists inside a period (see the
+correction below). Five seeds, mean ± 95% CI.
 
 | Detector | Variant | AUPRC | Bad runs caught | False alarm rate on scored good runs |
 |---|---|---|---|---|
-| Robust z | fixed 2019 threshold | 0.1822 | 0.8571 | 0.2156 |
-| Robust z | per-period threshold | 0.3435 | 0.8571 | 0.1055 |
-| ECOD | fixed 2019 threshold | 0.0684 | 0.7857 | 0.393 |
-| ECOD | per-period threshold | 0.2749 | 0.7857 | 0.0703 |
+| Robust z | fixed 2019 threshold | 0.1934 ± 0.0427 | 0.8245 ± 0.0557 | 0.2189 ± 0.0081 |
+| Robust z | per-period threshold | 0.3636 ± 0.0594 | 0.7168 ± 0.1696 | 0.0755 ± 0.0267 |
+| ECOD | fixed 2019 threshold | 0.0809 ± 0.0211 | 0.7515 ± 0.0597 | 0.3779 ± 0.0115 |
+| ECOD | per-period threshold | 0.3719 ± 0.1924 | 0.6753 ± 0.1577 | 0.0856 ± 0.0318 |
 | Isolation Forest | control failed: no numbers reported | | | |
 
 Fields: `summary.<detector>.<variant>_auprc`, `_recall_at_threshold`, `_fpr_at_threshold`
 (variant `fixed` or `threshold`). Isolation Forest: `isolation_forest_control_failed.json`
-(`reason`: seed 0, variant threshold, AUPRC 0.878 < 0.9).
+(`reason`: seed 1, variant threshold, AUPRC 0.863 < 0.9).
 
 **Findings (plan task, not an RQ result):**
 
-- Resetting the threshold per machine and period from the first unlabelled runs cuts false
-  alarms by half (robust z) to more than five times (ECOD) and raises AUPRC, with no loss of
-  recall. ECOD per period (seed 0, `per_test_period.threshold.*.fpr_at_threshold`): Feb 2020
-  0.0415, Aug 2020 0.0897, Feb 2021 0.0842, Aug 2021 0.0814, against 0.4055, 0.5897, 0.348,
-  0.3256 with the fixed threshold. Still above the 5% budget in three of four periods.
-- Robust z per period stays above budget (0.0659–0.1977) and gets worse in Aug 2021 (0.1279 to
-  0.1977), so a threshold reset alone is not enough for it.
-- The `rescale` variant (re-scaling features per period from the same first runs, then the
-  threshold) is in the results files but is **not a fair test**: the same runs set both the
-  scaling and the threshold, so its threshold is biased low (the in-sample bias found on
-  3 Dec). Fix before use: separate runs for scaling and threshold.
-- The control was first run against scored 2020–21 good runs and failed for every detector,
-  even with the fixed threshold that passes in the baseline: drifted good runs outrank planted
-  rows after per-group scaling. It now compares planted runs (which still pass through each
-  variant's threshold and scaling) with the 2019 calibration good runs; the comparison with
-  test good runs is kept as `info_planted_vs_test_good_auprc`. This change was made after that
-  failed control run, before any variant metrics were produced.
+- Resetting the threshold per machine and period from a sample of unlabelled runs cuts false
+  alarms about three times (robust z 0.2189 to 0.0755) to four times (ECOD 0.3779 to 0.0856)
+  and roughly doubles to quadruples AUPRC. Recall falls somewhat (robust z 0.8245 to 0.7168,
+  ECOD 0.7515 to 0.6753, wide CIs: 13–16 bad runs). Still above the 5% budget. ECOD per period
+  (seed 0, `per_test_period.threshold.*.fpr_at_threshold`): Feb 2020 0.106, Aug 2020 0.0897,
+  Feb 2021 0.0517, Aug 2021 0.093, against 0.4009, 0.5641, 0.3358, 0.3372 with the fixed one.
+- The `rescale` variant is in the results files but is **not a fair test**: the same runs set
+  both the scaling and the threshold, so its threshold is biased low. Fix before use: separate
+  runs for scaling and threshold.
+- What the controls show: the planted control shows the scoring path reacts to gross outliers
+  under each variant; it does not test the recalibration logic. That logic (thresholds come only
+  from recalibration runs; no run both recalibrates and is scored) is checked by
+  `tests/test_recalibrate.py` and by `check_disjoint` in every run. The planted control is
+  compared with the 2019 calibration good runs; comparing with scored 2020–21 good runs failed
+  for every detector (drifted good runs outrank planted rows after per-group scaling), so that
+  comparison is kept as `info_planted_vs_test_good_auprc`, not a gate.
+
+**Correction (4 Dec 2026, after a code review).** The first version took "the first 20% of runs
+by file order". The file path sorts by operation and then by the `bad/` and `good/` folder,
+and bad runs are numbered separately, so that sample covered only a few operations and was
+chosen partly by label. Its numbers (robust z 0.2156 to 0.1055, ECOD 0.393 to 0.0703) are
+withdrawn.
 
 ### ADWIN drift watch on scores (results/bosch_drift/summary.json, plan task 1A.8)
 
 Per machine, every run not used to fit the 2019 model (2019 calibration runs and all 2020–21
-runs, no labels) in period-then-file order; ADWIN (delta 0.002) on log(1 + score). A period
+runs), periods in time order and runs in a random order inside each period (seeded; no
+label-free time order exists inside a period); ADWIN (delta 0.002) on log(1 + score). A period
 start is hit if a detection falls in the next 50 runs (or before the next period starts).
-13 period starts over the three machines. Five seeds.
+13 period starts over the three machines. Five seeds, mean ± 95% CI.
 
-| Detector | Period starts hit | Median delay (runs) | False detections | False detections, values shuffled within each period |
-|---|---|---|---|---|
-| Robust z | 0.077 (1 of 13) | 42 | 2 | 1.0 ± 0.878 |
-| ECOD | 0 of 13 | n/a | 1 | 1 |
-| Isolation Forest | 0 of 13 | n/a | 0 | 0 |
+| Detector | Period starts hit | Median delay (runs) | False detections |
+|---|---|---|---|
+| Robust z | 0.1077 ± 0.0523 | 38.2 ± 7.0447 | 1.2 ± 0.5552 |
+| ECOD | 0 of 13 | n/a | 1.0 |
+| Isolation Forest | 0 of 13 | n/a | 0 |
 
-Fields: `summary.<detector>.hit_rate`, `.median_delay_runs`, `.n_false`,
-`.n_false_shuffled_within_period`, `.n_boundaries`.
+Fields: `summary.<detector>.hit_rate`, `.median_delay_runs`, `.n_false`, `.n_boundaries`.
 
 **Finding (plan task, not an RQ result):** a score-based drift watch does not find the period
-changes here, although the recalibration result above shows the score level does shift between
+changes here, although the recalibration result shows the score level does shift between
 periods. Scores vary too much from run to run for ADWIN at delta 0.002 on streams of about 300
-runs. Delta was fixed before the run and was not tuned afterwards. What to do (reasoning):
-trigger recalibration from known events (maintenance, tool change, the start of a period) and
-keep ADWIN as a backstop, not the trigger.
+runs. Delta was fixed before the run and not tuned afterwards. What to do (reasoning): trigger
+recalibration from known events (maintenance, tool change, the start of a period) and keep
+ADWIN as a backstop. The first version ordered runs by file path (operation, then bad runs
+first); its numbers are withdrawn.
 
 ## Polito resistance spot welding (checked 3 Dec 2026)
 
@@ -186,17 +194,18 @@ pyod's batch-dependent ECOD; their Polito numbers are withdrawn.
 Same car-body splits and split calibration as the baseline (threshold = 95th percentile of
 calibration good-weld scores, same model scores the test fold). "summary" = the 18 curve
 statistics; "summary+shape" adds 33 shape features (timing, plateau, thirds, roughness per
-curve; dynamic resistance mean, time of peak and drop). Supervised models are trained on the
-fit part's labels. Base rate 0.0400. Five seeds, mean ± 95% CI.
+curve on its active part, |x| >= 2% of peak; dynamic resistance where current >= 10% of its
+peak: mean, time of peak, drop). Supervised models are trained on the fit part's labels.
+Base rate 0.0400. Five seeds, mean ± 95% CI.
 
 | Model | Features | AUPRC | Faulty welds caught | False alarm rate | Trained on shuffled labels: AUPRC |
 |---|---|---|---|---|---|
 | Logistic regression | summary | 0.1267 ± 0.0059 | 0.2304 ± 0.0258 | 0.0506 ± 0.0047 | 0.0434 ± 0.0158 |
-| Logistic regression | summary+shape | 0.2182 ± 0.0252 | 0.4203 ± 0.0965 | 0.0497 ± 0.0149 | 0.0377 ± 0.0075 |
+| Logistic regression | summary+shape | 0.2166 ± 0.0182 | 0.4354 ± 0.101 | 0.0504 ± 0.0135 | 0.0382 ± 0.0078 |
 | Gradient boosting | summary | 0.4055 ± 0.0185 | 0.5291 ± 0.0538 | 0.0514 ± 0.0085 | 0.0375 ± 0.0098 |
-| Gradient boosting | summary+shape | 0.3701 ± 0.0301 | 0.5165 ± 0.068 | 0.0474 ± 0.0194 | 0.0374 ± 0.0086 |
-| ECOD (unsupervised) | summary+shape | 0.0604 ± 0.0011 | 0.1013 ± 0.0222 | 0.0493 ± 0.0076 | n/a (planted control 1.0) |
-| Isolation Forest (unsupervised) | summary+shape | 0.0758 ± 0.0054 | 0.0835 ± 0.0362 | 0.0499 ± 0.0137 | n/a (planted control 1.0) |
+| Gradient boosting | summary+shape | 0.3762 ± 0.0232 | 0.4962 ± 0.0571 | 0.0482 ± 0.0168 | 0.0393 ± 0.0141 |
+| ECOD (unsupervised) | summary+shape | 0.0606 ± 0.001 | 0.0987 ± 0.0258 | 0.0497 ± 0.0072 | n/a (planted control 1.0) |
+| Isolation Forest (unsupervised) | summary+shape | 0.0719 ± 0.0048 | 0.081 ± 0.041 | 0.0494 ± 0.0119 | n/a (planted control 1.0) |
 
 Fields: `summary.<model>__<features>.auprc`, `.recall_at_threshold`, `.fpr_at_threshold`,
 `.control_shuffled_train_auprc` (supervised) or `.control_planted_auprc_min` (unsupervised).
@@ -205,16 +214,23 @@ Fields: `summary.<model>__<features>.auprc`, `.recall_at_threshold`, `.fpr_at_th
 
 - Supervised models across unseen car bodies find weld faults far above chance. Gradient
   boosting on the 18 summary features reaches AUPRC 0.4055 (base rate 0.0400) and catches about
-  half the faulty welds at the 5% false-alarm budget. Trained on shuffled labels, every
-  supervised model falls to the base rate (0.0374–0.0434), so the gain is not leakage through
-  features or car bodies.
-- Shape features help the linear model (0.1267 to 0.2182) but not gradient boosting (0.4055 to
-  0.3701; the CIs do not overlap), and do not rescue the unsupervised detectors (ECOD 0.0604,
-  Isolation Forest 0.0758). So the weld-fault signal is learnable from labels but is not an
+  half the faulty welds at the 5% false-alarm budget.
+- What the controls show: trained on shuffled labels, every supervised model falls to the base
+  rate (0.0375–0.0434), so the evaluation side (thresholds, label indexing, car-body splits) does
+  not produce the gain by itself. This control **cannot** detect a feature that leaks the label;
+  that is excluded by construction instead: features are computed from the three curves only
+  (`curve_features`, `shape_features`), and `Fault` is a metadata column the models never get.
+- Shape features help the linear model (0.1267 to 0.2166) but not gradient boosting (0.4055 to
+  0.3762; the intervals overlap slightly), and do not rescue the unsupervised detectors (ECOD
+  0.0606, Isolation Forest 0.0719). The weld-fault signal is learnable from labels but is not an
   outlier signal in these features.
 - What this means for ForgeGuard (reasoning): the fault side (PdM) should use a supervised
   model where labelled faults exist, and keep unsupervised detectors for attack and novelty
   detection. 79 faults is small; the CIs above do not include the sampling error of that.
+- Earlier version (4 Dec, same day): "active" meant |x| > 1e-9 and resistance used current above
+  0.1% of peak, so a noisy baseline or a near-zero current sample could distort the features
+  (found in review). Its shape numbers (logistic regression 0.2182, gradient boosting 0.3701) are
+  withdrawn.
 
 ## Budget and controls (3 Dec 2026)
 

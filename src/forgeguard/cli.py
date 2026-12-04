@@ -137,7 +137,7 @@ def watch(config: str = "light", warmup_s: float = 120, window_s: float = 30,
                            {"max_z": float(feats["resid_abs_z"].max())})]
             ev += [Evidence("command", f"setpoint {c['old']} -> {c['new']}", c) for c in cmds]
             case, is_new = tracker.add(Case(m, tier, float(f.index[0].timestamp()), float(f.index[-1].timestamp()),
-                                            float(feats["resid_abs_z"].max()), p_attack, "cannot_tell", ev))
+                                            float(feats["resid_abs_z"].max()), p_attack, "cannot_tell", ev), window=n)
             decision = CostRule(tiers[tier]["cost_ratio"], cfg["triage"]["review_cost"]).decide(case.p_attack)
             case.decision = decision
             report = investigate(case, registry, Budget(cfg["agents"]["max_tool_calls"],
@@ -151,7 +151,7 @@ def watch(config: str = "light", warmup_s: float = 120, window_s: float = 30,
             audit.append("forgeguard", "case" if is_new else "case_update", case=case.case_id,
                          decision=decision, route=gate.route, passed=gate.passed)
             typer.echo(f"{case.case_id}{'' if is_new else ' (updated)'}: {decision} -> {gate.route}")
-        for closed in tracker.expire(time.time()):
+        for closed in tracker.expire(time.time(), window=n):
             audit.append("forgeguard", "case_closed", case=closed.case_id, decision=closed.decision)
 
 

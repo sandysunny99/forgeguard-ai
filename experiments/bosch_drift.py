@@ -3,17 +3,16 @@
 Protocol (fixed 4 Dec 2026 before any result of this script was seen):
 * model, features and 2019 fit/calibration split exactly as experiments/bosch_baseline.py;
 * stream per machine: every run not used to fit the model (2019 calibration runs and all
-  2020-2021 runs, good and bad, no labels used), ordered by period and then file (file order is
-  assumed to be time order); value = log(1 + score);
+  2020-2021 runs, good and bad), periods in time order and runs in a random order inside each
+  period (seeded). (Revised 4 Dec after review: file order sorted by operation and put bad runs
+  first, so it leaked labels into the order; no label-free time order exists inside a period.)
+  value = log(1 + score);
 * ADWIN (river 0.27, delta 0.002, detect/drift.py) on each stream;
 * a period start is *hit* if a detection falls in the next 50 runs (or before the next period
   starts); delay = runs from the period start to that detection; detections that hit no period
   start are *false*;
-* comparison (not a gate): the same watch on the values shuffled within each period, which
-  keeps each period's level but removes any order inside it; its false detections show how many
-  of the real stream's false detections come from changes inside a period. The code itself is
-  gated by tests/test_drift.py (finds a planted shift; quiet on stationary streams);
-* 5 seeds (Isolation Forest and the shuffle vary; robust z and ECOD scores do not).
+* the code is gated by tests/test_drift.py (finds a planted shift; quiet on stationary streams);
+* 5 seeds (the run order inside periods varies; Isolation Forest also varies).
 
 Usage: python experiments/bosch_drift.py
 """
@@ -65,38 +64,31 @@ def main() -> None:
             with timed() as tm:
                 model = fit_model(det, seed, cfg, x[fit_rows])
                 per_machine = {}
-                tot = {"n_boundaries": 0, "n_hit": 0, "n_false": 0, "delays": [], "n_false_shuffled": 0}
+                tot = {"n_boundaries": 0, "n_hit": 0, "n_false": 0, "delays": []}
                 for machine, grp in df[~fit_rows].groupby("machine"):
-                    grp = grp.sort_values(["rank", "file"])
+                    grp = grp.assign(_r=rng.random(len(grp))).sort_values(["rank", "_r"])
                     v = np.log1p(model.score(x[grp.index.to_numpy()]))
                     per = grp["period"].to_numpy()
                     bounds = [i for i in range(1, len(per)) if per[i] != per[i - 1]]
                     r = match_detections(drift_points(v, DELTA), bounds, WINDOW)
-                    v_shuf = v.copy()
-                    for p in np.unique(per):
-                        idx = np.flatnonzero(per == p)
-                        v_shuf[idx] = v[rng.permutation(idx)]
-                    r_shuf = match_detections(drift_points(v_shuf, DELTA), bounds, WINDOW)
-                    r["n_false_shuffled_within_period"] = r_shuf["n_false"]
                     r["period_starts"] = {per[b]: int(b) for b in bounds}
                     per_machine[machine] = r
                     for k in ("n_boundaries", "n_hit", "n_false"):
                         tot[k] += r[k]
                     tot["delays"] += r["delays"]
-                    tot["n_false_shuffled"] += r_shuf["n_false"]
             run = {"detector": det, "seed": seed, "n_boundaries": tot["n_boundaries"],
                    "hit_rate": tot["n_hit"] / tot["n_boundaries"],
                    "median_delay_runs": float(np.median(tot["delays"])) if tot["delays"] else float("nan"),
-                   "n_false": tot["n_false"], "n_false_shuffled_within_period": tot["n_false_shuffled"], **tm}
+                   "n_false": tot["n_false"], **tm}
             save_result(out, f"{det}_seed{seed}", {
                 "rq": "plan task 1A.8 (Phase 1A, no RQ)", "dataset": "Bosch CNC (boschresearch/CNC_Machining)",
                 "dataset_fingerprint": fingerprint,
                 "protocol": {"delta": DELTA, "window_runs": WINDOW, "value": "log1p(score)",
-                             "stream": "per machine, runs not used for fitting, period then file order"},
+                             "stream": "per machine, runs not used for fitting, periods in order, random order inside"},
                 "metrics": run, "per_machine": per_machine})
             runs.append(run)
         summary[det] = {k: mean_ci95([r[k] for r in runs]) for k in
-                        ("hit_rate", "median_delay_runs", "n_false", "n_false_shuffled_within_period")}
+                        ("hit_rate", "median_delay_runs", "n_false")}
         summary[det]["n_boundaries"] = runs[0]["n_boundaries"]
     path = save_result(out, "summary", {"rq": "plan task 1A.8 (Phase 1A, no RQ)",
                                         "dataset_fingerprint": fingerprint, "summary": summary})

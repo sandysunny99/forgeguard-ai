@@ -3,9 +3,12 @@
 Protocol (fixed 4 Dec 2026 before any recalibration result was seen):
 * detectors, features, 2019 fit/calibration split and fixed threshold exactly as in
   experiments/bosch_baseline.py (same model per seed);
-* test periods 2020-2021. In each (machine, test period) group the first 20% of runs by file
-  order (at least 5) are recalibration runs; they are used without labels and never scored.
-  The remaining runs are scored. File order is assumed to be time order (not verified);
+* test periods 2020-2021. In each (machine, test period) group a random 20% of runs (at least
+  5; a new sample per seed) are recalibration runs; they are used without labels and never
+  scored; the rest are scored. (Revised 4 Dec after review: the first version took the "first"
+  runs by file path, but the path sorts by operation and by the good/bad folder, and bad runs
+  are numbered separately, so no label-free time order exists inside a period. A random sample
+  stands in for "the first runs after a change";
 * variants, all scored on the same runs:
   - fixed: the 2019 threshold (95th percentile of 2019 calibration good-run scores);
   - threshold: per (machine, period) threshold = 95th percentile of the model's scores on that
@@ -13,14 +16,17 @@ Protocol (fixed 4 Dec 2026 before any recalibration result was seen):
   - rescale: test runs re-scaled per (machine, op, period), falling back to (machine, period),
     with median/IQR of the recalibration runs, then the per-group threshold as above;
 * ranking score = score minus the row's threshold, so AUPRC reflects per-group thresholds;
-* end-to-end control: 20 planted runs (copies of recalibration runs, every raw feature outside
-  the range of all real runs, label bad) are appended to their test period as scored runs and
-  pass through every variant; AUPRC planted vs the 2019 calibration good runs must be >= 0.9 or
-  the detector is recorded as control_failed. (Changed 4 Dec after the first run: comparing
-  against scored 2020-21 good runs failed for every detector, including the fixed variant that
-  passes in bosch_baseline.py, because drifted good runs outrank them after per-group scaling;
-  that comparison measures drift, so it is recorded as info_planted_vs_test_good_auprc.)
-  AUPRC against shuffled labels is recorded for reference;
+* end-to-end control (shows the scoring path reacts; the recalibration logic itself, i.e.
+  thresholds from recalibration runs only and no run both recalibrating and scored, is checked
+  by tests/test_recalibrate.py and check_disjoint): 20 planted runs (copies of recalibration
+  runs, every raw feature outside the range of all real runs, label bad) are appended to their
+  test period as scored runs and pass through every variant; AUPRC planted vs the 2019
+  calibration good runs must be >= 0.9 or the detector is recorded as control_failed. (Changed
+  4 Dec after the first run: comparing against scored 2020-21 good runs failed for every
+  detector, including the fixed variant that passes in bosch_baseline.py, because drifted good
+  runs outrank them after per-group scaling; that comparison measures drift, so it is recorded
+  as info_planted_vs_test_good_auprc.) AUPRC against shuffled labels is recorded for
+  reference;
 * 5 seeds. Budget: 5% false alarms per good run.
 
 Usage: python experiments/bosch_recalibration.py
@@ -73,11 +79,6 @@ def main() -> None:
     is_te = np.zeros(len(df), bool)
     is_te[te] = True
     group = (df["machine"] + "/" + df["period"]).to_numpy()
-    recal = np.zeros(len(df), bool)
-    recal[te] = recal_split(pd.Series(group[te]), df["file"].iloc[te].reset_index(drop=True),
-                            RECAL_FRACTION, RECAL_MIN)
-    scored = is_te & ~recal
-    check_disjoint(recal, scored)
     y_real = (df["label"] == "bad").to_numpy(int)
     vals = df[feats].to_numpy(float)
     lo, hi, center = np.nanmin(vals, 0), np.nanmax(vals, 0), np.nanmedian(vals[fit_rows], 0)
@@ -89,6 +90,12 @@ def main() -> None:
             for seed in cfg["seeds"]:
                 rng = np.random.default_rng(seed)
                 with timed() as tm:
+                    # recalibration sample: random per (machine, period), never looks at labels
+                    recal = np.zeros(len(df), bool)
+                    order = pd.Series(np.random.default_rng(1000 + seed).random(len(te)))
+                    recal[te] = recal_split(pd.Series(group[te]), order, RECAL_FRACTION, RECAL_MIN)
+                    scored = is_te & ~recal
+                    check_disjoint(recal, scored)
                     src = rng.choice(np.flatnonzero(recal), size=N_PLANTED, replace=False)
                     planted = df.iloc[src].copy()
                     planted[feats] = plant_beyond_range(planted[feats].to_numpy(float), lo, hi, center)
@@ -142,7 +149,7 @@ def main() -> None:
                     "dataset": "Bosch CNC (boschresearch/CNC_Machining)", "dataset_fingerprint": fingerprint,
                     "protocol": {"train_periods": train_periods, "calibration_fraction_2019": CAL_FRACTION,
                                  "recal_fraction": RECAL_FRACTION, "recal_min": RECAL_MIN,
-                                 "recal_groups": "machine/period, first runs by file order (assumed time order)",
+                                 "recal_groups": "machine/period, random sample (seed 1000+seed), labels not used",
                                  "n_recal": int(recal.sum()), "n_scored": int(scored.sum()),
                                  "n_bad_in_recal_unlabelled": int(y_real[recal].sum()),
                                  "n_bad_scored": int(y_real[scored].sum()), "quantile": a.quantile},
@@ -161,9 +168,7 @@ def main() -> None:
         summary[det] = {"status": "ok"} | {k: mean_ci95([r[k] for r in runs]) for k in keys_out}
     path = save_result(out, "summary", {
         "rq": "plan task 1A.6 (Phase 1A, no RQ)", "dataset_fingerprint": fingerprint,
-        "n_recal": int(recal.sum()), "n_scored": int(scored.sum()),
-        "n_bad_in_recal_unlabelled": int(y_real[recal].sum()), "n_bad_scored": int(y_real[scored].sum()),
-        "base_rate_scored": float(y_real[scored].mean()), "summary": summary})
+        "recal_selection": "random per (machine, period) and seed, labels not used", "summary": summary})
     print(path.read_text())
 
 
