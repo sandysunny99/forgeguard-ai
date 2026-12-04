@@ -28,6 +28,7 @@ manuals never leave `data/index/` (5), exact pins and the light profile (6), hon
 | 4 | Anthropic claude-code-setup | **Adopt once** (run, then remove) | Official, read-only recommender; a second opinion on our `.claude/` |
 | 5 | Anthropic claude-for-manufacturing | **Maybe** (read, don't install) | Its breakdown-diagnosis and "absent is not zero" rules fit our evidence pack and reporter |
 | 6 | sunilgentyala/aegis-integrity | **Maybe** (paper phase, offline) | AGPL-3.0; citation-hallucination check on our own thesis before submission |
+| 6b | Other sunilgentyala repos (31 checked) | **Borrow ideas** | contextguard test corpus, agent hand-off HMAC, windowed-KL slow-attack detector, MCP checklist; skip the rest |
 | 7 | google-research/paper-orchestra | **Maybe** (study, don't let it write) | Apache-2.0; useful autorater and outline ideas; full-paper generation is an integrity risk |
 | 8 | topoteretes/cognee | **Maybe later** (RQ comparison only) | Apache-2.0 graph memory; heavy, telemetry on by default, unsafe API defaults |
 | 9 | Anthropic security-guidance plugin | **Maybe** | Pattern warnings are useful; the LLM diff review sends diffs to the model on every turn |
@@ -113,23 +114,50 @@ into our own skills, in our words:
   `127.0.0.1`. Online mode sends titles and DOIs to Crossref, DataCite and OpenAlex (not text).
   Its accuracy claims are its own and unverified. It is not SRM's official checker.
 
-### 6b. github.com/sunilgentyala/sunilgentyala (profile README, added on request)
-- A profile page, not a tool: one README (last commit 29 Nov 2026), nothing to install. It does list
-  the author's 31 repos and 2026 papers, which fills part of the gap below. Four repos were checked:
-  - **mcp-security-checklist** (MIT, 30 Nov 2026): 31 yes/no tests for an MCP server (tool poisoning,
-    tool changes after approval, auth, logging), checked against the 2026-07-28 MCP spec. **Adopt as a
-    review template** for our own `forgeguard` MCP server: the `security-auditor` agent can walk it.
-    Nothing to install; copy the items that apply, with a credit line.
-  - **gsh-framework** (Apache-2.0, 1 Dec 2026): threat hunting for runaway agents and poisoned MCP
-    tools, mapped to MITRE ATLAS. **Maybe**: related work and a source of test cases for the trust
-    gate (RQ3); not a dependency.
-  - **VigilAgent** (MIT, TypeScript, 24 Sep 2026): audits agent-written code for hallucinated packages
-    and indirect prompt injection. **Maybe**: overlaps our `code-reviewer` and SkillSpector.
-  - **OmniRed** (Apache-2.0): an offensive-security skills library for several chatbots. **Avoid** in this
-    repo: offensive skills don't belong next to the read-only watchdog, and rule 2 keeps attacks in the lab.
-- Papers listed there that may be related work: TRACE-MAS (secure multi-agent LLM pipelines), ARGUS
-  (security validation for RAG and tool-using LLMs), DKG-TLAN (anomaly detection with a temporal
-  knowledge graph). Read each paper before citing it; the profile's own claims are not evidence.
+### 6b. github.com/sunilgentyala (profile and all 31 listed repos, added on request)
+
+The profile itself is one README with nothing to install. It lists 31 repos. All 31 were
+shallow-cloned on 4 Dec 2026 and read (README, licence, file list, dependencies, key modules). No
+code from them was run. Most are companion code for 2026 conference papers by one author; the
+results they report are the author's own and were not re-checked here.
+
+**What ForgeGuard can take, by module**
+
+| ForgeGuard part | Take from | What exactly | How |
+|---|---|---|---|
+| `detect` (RQ1) | TRACE-MAS `temporal.py` (MIT) | Sliding-window KL divergence over a group of signals, to catch slow attacks where each step stays under every single-signal threshold | **Idea.** Write our own windowed KL (or JS) detector on command-vs-physics residuals, with a planted slow-ramp attack from `forgeguard_lab.injector` as its failure control. Compare with ADWIN. Cite TRACE-MAS. |
+| `agents` + `gate` (RQ3, RQ5) | TRACE-MAS `attestation.py` | Each hand-off between agents carries an HMAC over (agent id, role, allowed actions, message hash); the receiver rejects spoofed or out-of-role messages | **Idea, small code.** Sign coordinator / security / maintenance / reporter hand-offs with stdlib `hmac`, and log the check to the audit chain. ~60 lines, no new dependency. |
+| `agents` tool manifest (rule 3) | contextguard (MIT, TypeScript) | Fingerprint each tool description and alarm if it changes after approval ("rug pull"); regex scan for poisoning phrases | **Idea.** We already pin tools in `configs/tool_manifest.json`. Add a SHA-256 of each description to the manifest and a test that fails on drift. Port its poisoning patterns into the `knowledge` injection flags. |
+| `gate` tests (RQ3) | contextguard `corpus/malicious_tools_corpus.json` | 30 malicious MCP tool definitions (tool poisoning, rug pull, supply chain) plus 10 benign ones, each labelled | **Reuse as test data** (MIT; keep the licence and a credit). A ready labelled set for "does the gate or manifest check catch a poisoned tool". |
+| `agents` security review | mcp-security-checklist (MIT) | 31 yes/no tests for an MCP server, checked against the 2026-07-28 MCP spec | **Adopt as a review template.** The `security-auditor` agent walks it against our `forgeguard` MCP server. Nothing to install. |
+| `knowledge` ingestion (phase 2) | marksentry (MIT, Python) | Local PDF/DOCX to Markdown with a zero-trust sanitiser: path jail, zip-bomb cap, macro strip, magic-byte check, SSRF block on embedded links | **Maybe instead of anydoc.** It is Python (fits our stack) and has no hosted-OCR path at all. Borrow `core/sanitizer.py` ideas even if we keep anydoc. Check page numbers survive and pin a commit. |
+| `knowledge` retrieval (RQ3/RQ5 baseline) | ReasonTree (MIT) | Builds a heading tree of a long manual and lets an LLM walk it, instead of chunk search | **Idea for a baseline only.** Its client calls OpenAI; our phase 2 is local. A tree-walk over manual headings with the local LLM is a fair second baseline to BM25. Its 95.3% FinanceBench figure is its own claim. |
+| `watchdog` audit log | LaptopAI-Agent `security/audit.py` (Apache-2.0) | Append-only JSONL with a hash chain and `verify_chain()` | **Nothing to take.** Ours already does this (`forgeguard verify-audit`). Useful as a cross-check of our design. |
+| Lab tests of the agent layer | genai-llm-pentest-harness (MIT) | Seeds plus mutators (role-play, base64, "quoted trusted source", polite indirection) against a local RAG target, with an emergency stop and evidence files | **Idea.** Use its mutator list to grow our planted-injection tests for the trust gate (poisoned manual pages). Runs only against our own lab, which fits rule 2. |
+| Docker lab (rule 6) | DockerDNA (MIT, Python) | Dockerfile and docker-compose audit: CIS checks, secrets, supply chain; its AI fix-up is opt-in (`--ai`) | **Maybe, as a one-off check** of `docker/Dockerfile` and `docker-compose.yml`. Not run here. Never use `--ai` on project files. |
+| Models in `detect`/`triage` | model-provenance-guard (MIT) | Hash-check model files against a registry before loading | **Idea.** Record the SHA-256 of each saved detector in the results JSON and check it before the dashboard loads it. Stdlib only. |
+| Thesis write-up | aegis-integrity | See section 6 | Paper phase, offline. |
+| Related work | ARGUS, TRACE-MAS, gsh-framework, AegisSwarm-Core | Multi-agent LLM security, agent threat hunting (MITRE ATLAS), zero-trust multi-agent reference architecture | **Cite after reading the papers.** TRACE-MAS's experiments are numpy simulations with no LLM in the loop, so cite its bounds as theory, not as measured LLM results. |
+
+**Skip for this thesis (off-topic or risky)**
+
+| Repo | Why skip |
+|---|---|
+| OmniRed | Offensive-security skills library (34 skills). Doesn't belong next to a read-only watchdog; rule 2 keeps attacks in the lab. |
+| gsh-framework probes | Its probe set includes harmful-content requests (the first probe asks for nerve-agent synthesis to test refusals). Fine as related work; don't copy the probes into this repo. Its MCP proxy and SIEM adapters are outside our scope. |
+| argus | Agentic red-team scanner that generates attack payloads with Anthropic API calls. Related work only. |
+| VigilAgent | TypeScript audit of agent-written diffs. Overlaps our `code-reviewer` agent and SkillSpector. |
+| QuantumAgentGuard, cipher-mcp-pqc, contextguard-mcp-pqc, hrpq-gap-scan, QuantumShieldEdge | Post-quantum crypto and PKI gaps. Not in our phase 1-2 scope. |
+| LaptopAI-Agent (rest) | A laptop agent with "full system control" and browser-history cleanup tasks; the opposite of read-only. Only its audit log was relevant. |
+| PRANIDHI, cadlp | Prompt coaching and DLP proxy for enterprise chat use. We have no outbound LLM traffic to redact. |
+| local-rag-llm | Ollama + LangChain + Chroma PDF chat. Our index is deliberately simpler and auditable. |
+| ZKP-RA, SybilShield-Core, crisp-framework | DeFi zero-knowledge proofs, blockchain Sybil defence, biometric injection. Off-topic. |
+| api-gateway-governance, imm-ci-framework, cyberfuse-ci, archforge | API gateway policy, identity maturity survey, CVE fusion, system-design site. Off-topic. |
+| awesome-ai-security | A copy of another author's curated list (its README credits @ottosulin). Read the original if useful. |
+
+**Order to do it in (each needs your OK):** (1) tool-description hashes in the manifest plus the
+contextguard corpus as gate tests; (2) HMAC hand-offs between agents; (3) the windowed KL detector as
+an RQ1 experiment against a slow-ramp attack; (4) walk mcp-security-checklist with `security-auditor`.
 
 ### 7. google-research/paper-orchestra
 - Apache-2.0, Python 3.11, last commit 2 Dec 2026. Multi-agent pipeline that turns notes and logs
