@@ -1,0 +1,13 @@
+# Dashboard settings (read by `streamlit run` from the repo root).
+[server]
+address = "127.0.0.1"        # never listen on other interfaces outside Docker
+headless = true
+
+[browser]
+gatherUsageStats = false     # no telemetry leaves the machine
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+primaryColor = "#b42318"

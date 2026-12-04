@@ -46,9 +46,9 @@ services:
     build: {context: ., dockerfile: docker/Dockerfile, args: {PROFILE: ui}}
     image: forgeguard-ui:0.1.0
     profiles: [full]
-    networks: [fg_lab, fg_ui]
+    networks: [fg_ui]                  # reads ./results only; no route to the lab network
     ports: ["127.0.0.1:8501:8501"]
-    command: streamlit run dashboard/app.py --server.address 0.0.0.0
+    command: streamlit run dashboard/app.py --server.address 0.0.0.0 --browser.gatherUsageStats false
     volumes: ["./results:/app/results:ro"]
 
   injector:          # attacker: runs only on demand, only inside fg_lab

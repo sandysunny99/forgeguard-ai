@@ -20,6 +20,7 @@ triage model, Modbus mirror, knowledge index and full evaluation are still to bu
 | OPC UA replay server, HMI and attacker clients, passive collector | Working on 127.0.0.1 | `tests/test_lab.py` round trip |
 | Investigating team: coordinator, security and maintenance investigators, reporter (`agents/team.py`) | Working with rule investigators (`llm: none`); same nodes wired in LangGraph | `tests/test_agents_team.py`: role tool lists, case-machine and time scope, shared budget, re-plan, kill switch, audit of every call and refusal |
 | Local LLM policy (`agents/llm.py`, Ollama on 127.0.0.1 only, no proxy) | Wired and tested with scripted replies; not yet run with a real model | a model that asks for a write tool, another machine, a made-up citation or a plant action is refused or fails the gate |
+| Dashboard (`dashboard/app.py`, data layer `ui/data.py`) | Working on the lab cases and simulated demo cases | `tests/test_ui_data.py`, including a headless run of the app |
 | `forgeguard watch` (collect, detect, triage, agent team, gate, audit) | Working end to end in a manual lab run | see "Lab run" below |
 | No plant writes in `src/forgeguard` | Enforced | `tests/test_read_only.py`, with a planted-write control |
 
@@ -32,7 +33,7 @@ record hash already covers `prev`: that check is redundant, not untested.
 ```bash
 git clone <this repo> && cd forgeguard-ai
 make setup && . .venv/bin/activate
-make test                       # 98 tests (lab tests need 127.0.0.1)
+make test                       # 104 tests (lab tests need 127.0.0.1)
 make data-hai && make smoke-hai # HAI 21.03 baselines, about 75 s on 2 CPUs
 docker compose up --build       # lab: mosquitto, replay, hmi, forgeguard (4 containers)
 ```
@@ -78,6 +79,22 @@ tool calls (write log, device card, ATT&CK T0836, knowledge search), found the 4
 approved recipe [4.0, 4.5, 5.0], and the gate passed the report to `security_analyst`; the
 audit chain stayed intact. Merging rule: `cases.builder.CaseTracker` (a merged case keeps its highest attack probability,
 so a settling window cannot turn an attack into a fault).
+
+## Dashboard (read-only)
+
+```bash
+pip install -r requirements/ui.txt
+streamlit run dashboard/app.py                  # http://127.0.0.1:8501, reads results/
+python scripts/demo_cases.py --out /tmp/fg_demo # 6 SIMULATED cases, one per route, for a look without the lab
+FORGEGUARD_RESULTS=/tmp/fg_demo streamlit run dashboard/app.py
+```
+
+One row per case; for each case the coordinator's plan, every tool call (and every refused
+proposal) of each investigator, the findings with what they cite, the trust gate's route and
+reasons, the next checks, and the audit log. It has no buttons that change anything: the kill
+switch stays on the command line so each switch is logged with a reason. Usage statistics are
+off (`.streamlit/config.toml`); in Docker the dashboard is not on the lab network and is
+published only on 127.0.0.1. Demo cases are marked as simulated on screen.
 
 ## Plan (8 weeks; detailed tasks, dates and exit checks in [`docs/PHASE_PLAN.md`](docs/PHASE_PLAN.md))
 
