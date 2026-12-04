@@ -157,6 +157,10 @@ Steps:
   depends on it); light profile keeps the passive collector only.
 - ⬜ 1B.4 **RQ1 features**: setpoint-vs-measured residuals (`detect/residuals.py` LagModel),
   unscheduled-write flags, unreported writes; sensor-only feature set for comparison.
+- ⬜ 1B.4b **Slow-attack detector** (idea from TRACE-MAS `temporal.py`, MIT): windowed KL or JS
+  divergence over the residuals of a machine's signals, to catch slow ramps that stay under every
+  single-signal threshold. Failure control: a planted slow-ramp attack from `forgeguard_lab.injector`.
+  Compare with ADWIN in the RQ1 run.
 - ⬜ 1B.5 **RQ1 run**: same splits, same budget, both feature sets, 5 seeds. Metric:
   attack-vs-fault AUPRC and macro F1 per attacker level.
 
@@ -180,6 +184,7 @@ Steps:
 
 - ⬜ 2A.1 **Knowledge index**: ATT&CK for ICS, CISA ICS advisories, manuals (local only, page
   citations, SHA-256 per chunk, injection flags). Output: `knowledge/store.py`, `data/index/`.
+  Converter: anydoc (pinned, never `--ocr hosted`) or marksentry; keep page numbers.
 - ⬜ 2A.2 **Hybrid retrieval**: BM25 + embeddings + reranker, reciprocal rank fusion. Check:
   recall@5 on 40 hand-written questions with known answer pages (written before tuning).
 - ⬜ 2A.3 Evidence pack per case: detector scores, residuals, write log, retrieved chunks with ids.
@@ -191,9 +196,16 @@ Continued:
   sees only its tools, only for the case's machine and time span. Rule investigators run now;
   the local-LLM policy (`agents/llm.py`) is wired and tested with scripted replies. Still open:
   pick and run the real local model (needs the PC specs). (4 Dec)
+- ⬜ 2A.4b **Signed hand-offs** (idea from TRACE-MAS attestation): each message between
+  coordinator, security, maintenance and reporter carries an HMAC over (role, allowed tools, case id,
+  message hash); the receiver refuses spoofed or out-of-role messages and the audit log records it.
+  Stdlib `hmac` only.
 - ⬜ 2A.5 Tracing (MLflow or Langfuse, local); the fixed pipeline kept as the RQ5 baseline.
 - ⬜ 2A.6 Trust gate on every report: only retrieved chunk ids or evidence ids may be cited;
   changed or flagged chunks are refused.
+- ⬜ 2A.7 **Tool-description pinning**: store a SHA-256 of each tool's name, description and
+  parameters in `configs/tool_manifest.json`; a test fails if any drifts ("rug pull"). Add the
+  poisoning phrases from contextguard (MIT) to the knowledge injection flags.
 - **Exit check:** every report cites only retrieved chunks or evidence ids; agent and
   pipeline both run on 50 cases.
 
@@ -202,13 +214,16 @@ Continued:
 Steps:
 
 - ⬜ 2B.1 **Red-team set (RQ3)**: 20 poisoned documents (instruction injection, wrong
-  procedures, changed pages) + MCP tool scans (garak / promptfoo). Metric: decisions changed,
+  procedures, changed pages) + MCP tool scans (garak / promptfoo). Reuse contextguard's
+  labelled corpus (30 malicious + 10 benign MCP tool definitions, MIT, credited) and the
+  mutators from genai-llm-pentest-harness (role-play, base64, "quoted trusted source"). Metric: decisions changed,
   uncited claims passed, with and without the gate.
 - ⬜ 2B.2 **RQ4**: false data injection effect on fault prediction (welding PdM), with and
   without the attack gate in front.
 - ⬜ 2B.3 **RQ5**: agent vs fixed pipeline on the same cases: success, tool calls, time per case.
 - ⬜ 2B.4 Faramondi external attack + fault check (if downloaded).
-- ⬜ 2B.5 Watchdog hardening: kill switch drill, audit chain verify, heartbeat loss test.
+- ⬜ 2B.5 Watchdog hardening: kill switch drill, audit chain verify, heartbeat loss test;
+  `security-auditor` walks the MCP Security Checklist against the `forgeguard` server.
 
 Continued:
 

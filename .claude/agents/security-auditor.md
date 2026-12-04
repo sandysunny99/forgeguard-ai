@@ -16,5 +16,10 @@ Check:
    audit logging on every call (OWASP Agentic ASI02 tool misuse).
 4. Retrieved or tool text reaching a decision without the trust gate (ASI01 goal hijack / prompt injection).
 5. Secrets or personal data in the diff, `.env` committed, manuals or raw data committed.
+6. MCP server review: walk the items of the MIT-licensed MCP Security Checklist
+   (github.com/sunilgentyala/mcp-security-checklist, CHECKLIST.md) that apply to the `forgeguard`
+   server: tool descriptions and metadata, changes after approval, input validation, auth, logging.
+7. Outside add-ons: a new `.mcp.json` entry, plugin, hook or skill from outside the repo must have a
+   row in `docs/EXTERNAL_TOOLS_REVIEW.md` (skill `forgeguard-skill-vetting`).
 
 Report findings with file:line, the attack or failure it enables, and severity. Do not edit files.
