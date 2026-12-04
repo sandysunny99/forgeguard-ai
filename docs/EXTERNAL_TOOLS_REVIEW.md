@@ -239,6 +239,61 @@ an RQ1 experiment against a slow-ramp attack; (4) walk mcp-security-checklist wi
   would be academic misconduct under university rules, and it undermines rule 7. It also ships
   agent-instruction files (`AGENTS.md`), so don't clone it into a workspace an agent works in.
 
+## Repos from the vishnuai pages, one by one (added on request)
+
+All cloned at their latest commit on 4 Dec 2026 and read (licence, hook events, install method,
+cloud keys). "Hooks" lists the Claude Code events the repo registers.
+
+**/github-token-savers**
+
+| Repo | Licence | Hooks / install | Verdict |
+|---|---|---|---|
+| rtk-ai/rtk | Apache-2.0 | PreToolUse + PostToolUse; `curl ... install.sh \| sh` | Avoid: rewrites every command's output before the agent sees it |
+| mksglu/context-mode | **Elastic License 2.0** (not open source) | 6 events incl. PreToolUse, PostToolUse, UserPromptSubmit, PreCompact | Avoid: hooks everywhere, restrictive licence |
+| tirth8205/code-review-graph | MIT | PostToolUse + SessionStart; local Tree-sitter graph, optional OpenAI/Voyage embeddings | Maybe later, local mode only, once `src/` is much bigger; not needed now |
+| Mibayy/token-savior | MIT | 6 events, 69-tool MCP server | Avoid: 69 extra tools breaks our small pinned tool set |
+| JuliusBrussee/caveman | Apache-2.0 | SessionStart + UserPromptSubmit; `curl ... install.sh` | Avoid: makes replies terse by injecting text into every prompt |
+| drona23/claude-token-efficient | MIT | None; one CLAUDE.md | **Borrow 2 lines** (read before writing; don't guess APIs or versions). Already in our rules in spirit |
+| ooples/token-optimizer-mcp | MIT | 6 events, very large repo (5,388 files); `curl ... install-hooks.sh` | Avoid |
+| nadimtuhin/claude-token-optimizer | MIT | Setup prompts; installer fetches a second script from leanctx.com | Avoid: chained third-party installer |
+| alexgreensh/token-optimizer | **PolyForm Noncommercial** | 6 events | Avoid: noncommercial licence and hooks on every event |
+| zilliztech/claude-context | MIT | MCP server; needs Milvus/Zilliz and OpenAI or Voyage embeddings | Avoid: sends code to hosted embedding and vector services |
+
+Why the group is "avoid": most put hooks on PreToolUse/PostToolUse and change what the agent sees
+after our audit log records it; several install with piped scripts; their savings figures are their
+own. The new hook rules block the piped-install pattern.
+
+**/claude-code-repos**
+
+| Repo | Licence | Verdict |
+|---|---|---|
+| obra/superpowers | MIT | Ideas only (section 3) |
+| hesreallyhim/awesome-claude-code | CC licence, a list | Browse only |
+| gsd-build/get-shit-done | MIT | Avoid: a full plan/execute workflow that overlaps `forgeguard-phase-build`; last commit May 2026 |
+| thedotmack/claude-mem | Apache-2.0 | Avoid (section 13) |
+| nextlevelbuilder/ui-ux-pro-max-skill | MIT | Maybe for the UI phase: a design skill with style data; registers a Stop hook, so vet it then |
+| czlonkowski/n8n-mcp | MIT | Not relevant |
+| kepano/obsidian-skills | MIT | Not relevant unless thesis notes live in Obsidian |
+| HKUDS/LightRAG | MIT | Maybe later, same as cognee (section 8): heavier and less auditable than our BM25 index |
+| affaan-m/everything-claude-code | MIT | Avoid: 4,951 files, hooks on 6 events, installers for unrelated tools |
+
+**/github-skills-repos**: obra/superpowers (ideas only), coreyhaines31/marketingskills (not relevant),
+PleasePrompto/notebooklm-skill (avoid, section 15), anthropics/skills (official; `pdf`, `xlsx`,
+`skill-creator`, `mcp-builder` are the useful ones; install only what you need),
+ComposioHQ/awesome-claude-skills (a list).
+
+**/git-repos-vibe-coders**: shadcn-ui/ui and excalidraw/excalidraw (both MIT) are useful for the
+dashboard and thesis diagrams. ollama is already our local-LLM plan. bruno, meilisearch, supabase,
+nocodb, coolify, cline and public-apis are not needed.
+
+**/3d-website-prompt**: a copy-paste React + GSAP + Tailwind prompt for a landing page framed as a
+Nike clone, with a swoosh-like logo and images and videos from third-party hosts. Don't use it as is:
+copying another brand's look and assets is a trademark and copyright problem. The GSAP techniques are
+fine to learn from for a ForgeGuard project page.
+
+**/claude-design**, **/stop-rate-limits**, **/claude-code-usage-tokens**, **/premium-website-resources**:
+see the /resources notes below.
+
 ## vishnuai.in, in detail
 
 - **/premium-website-resources**: 7 design inspiration sites (ScrollTide, Navbar Gallery,
@@ -304,11 +359,20 @@ an RQ1 experiment against a slow-ramp attack; (4) walk mcp-security-checklist wi
   a PDF export to have it reviewed.
 - vishnuai.in gated sections (XML prompting guide, learning materials, videos, templates, tools).
 
-## Proposed next steps (need Sandeep's OK)
+## Set up in the repo (4 Dec 2026, on Sandeep's request)
 
-1. Add a short "vet an outside skill" step to `forgeguard-lab-safety`: SkillSpector `--no-llm`,
-   read every file, pin a commit, install project-scoped, record it in `configs/tool_manifest.json`
-   if it adds a tool.
-2. Add the anydoc Python package (pinned) for phase 2 manual conversion, plus a hook rule that
-   blocks `--ocr hosted`.
-3. Fold the four ideas in section 3 into our own skills.
+- New skill `.claude/skills/forgeguard-skill-vetting/SKILL.md`: scan, read, pin, record.
+- `validate_bash.py` now blocks piped installers (`curl|sh`, `irm|iex`), `npx -y`, global
+  `skills add -g`, hosted OCR (`--ocr hosted`) and OpenRouter; `tests/test_validate_bash_hook.py`
+  checks each rule plus allowed commands as failure controls.
+- `.claude/settings.json`: telemetry off (`DO_NOT_TRACK`, `DISABLE_TELEMETRY`, `TELEMETRY_DISABLED`)
+  and `npx -y` denied.
+- `forgeguard-phase-build`: failing test first, one change at a time, verify before claiming done
+  (ideas from superpowers and agent-skills).
+- `security-auditor`: walks the MCP Security Checklist and checks outside add-ons have a review row.
+- `docs/SETUP.md` section 6: pinned optional tools and what not to install.
+- `docs/PHASE_PLAN.md`: new tasks 1B.4b (slow-attack detector), 2A.4b (signed hand-offs),
+  2A.7 (tool-description pinning), and contextguard corpus + pentest mutators in 2B.1.
+
+Nothing was installed on Sandeep's PC. SkillSpector, anydoc and the official plugin are listed
+with exact install steps for when he wants them.

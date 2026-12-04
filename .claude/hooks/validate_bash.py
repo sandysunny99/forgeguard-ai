@@ -18,6 +18,15 @@ RULES = [
     (r"git\s+push\b.*(--force|-f\b)", "force-push is blocked; ask the user"),
     (r"rm\s+-[a-z]*r[a-z]*f?\s+(/|~|\$HOME)(\s|$)", "recursive delete of / or home is blocked"),
     (r"docker\s+compose\b.*\bnetwork\b.*internal", "do not change the lab network isolation"),
+    # Outside tools (docs/EXTERNAL_TOOLS_REVIEW.md, skill forgeguard-skill-vetting)
+    (r"--ocr[=\s]+[\"']?hosted", "hosted OCR uploads the whole document to a third party; manuals must stay local"),
+    (r"\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(ba|z)?sh\b",
+     "piped installers run unread code; clone or download it, read it, then ask the user"),
+    (r"\b(irm|iwr|invoke-restmethod|invoke-webrequest)\b[^|]*\|\s*iex\b",
+     "piped installers run unread code; download it, read it, then ask the user"),
+    (r"\bnpx\s+(-y|--yes)\b", "npx -y runs the latest unpinned package with no prompt; pin a version"),
+    (r"\bskills\s+add\b.*\s-g\b", "global skill installs affect every project; vet it and install project-scoped"),
+    (r"openrouter\.ai", "do not route this repo's code or data through a third-party model proxy"),
 ]
 
 

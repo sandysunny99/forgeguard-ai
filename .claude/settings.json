@@ -15,21 +15,38 @@
       "Bash(masscan:*)",
       "Bash(zmap:*)",
       "Read(./.env)",
-      "Read(./manuals/**)"
+      "Read(./manuals/**)",
+      "Bash(npx -y:*)",
+      "Bash(npx --yes:*)"
     ]
   },
   "hooks": {
     "PreToolUse": [
       {
         "matcher": "Bash",
-        "hooks": [{"type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/validate_bash.py\""}]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/validate_bash.py\""
+          }
+        ]
       }
     ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
-        "hooks": [{"type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/format_python.py\""}]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/format_python.py\""
+          }
+        ]
       }
     ]
+  },
+  "env": {
+    "DO_NOT_TRACK": "1",
+    "DISABLE_TELEMETRY": "1",
+    "TELEMETRY_DISABLED": "1"
   }
 }

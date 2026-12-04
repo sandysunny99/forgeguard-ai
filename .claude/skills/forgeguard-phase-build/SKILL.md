@@ -15,10 +15,11 @@ Repo: https://github.com/sandysunny99/forgeguard-ai (branch `main`). Plan: `docs
    - lab, collector, injector or agent tools -> `forgeguard-lab-safety`
    - a new or downloaded dataset -> `forgeguard-dataset-check`
    - any run or reported number -> `forgeguard-experiment-run`
+   - any outside skill, plugin, hook, MCP server or package -> `forgeguard-skill-vetting`
 4. **Build small.** One task per commit. Keep `src/forgeguard/` read-only (no plant writes, no import of `forgeguard_lab`). New logic gets a test with a failure control. A changed agent tool needs `configs/tool_manifest.json` regenerated in the same commit.
 5. **Heavy work goes elsewhere.** Full welding data, 5-seed neural runs or anything over ~10 minutes run in a cloud session or notebook, not on Sandeep's PC. Save results JSONs; never commit raw data, manuals or `.env`.
-6. **Check.** Re-run only failing tests while fixing, then the full suite once. Use the `/review` command (code-reviewer and security-auditor agents) on changes under `src/`, docker files or the manifest.
-7. **Push and tick.** Commit with a clear message, push to `main`, wait for CI, tick the item in `docs/PHASE_PLAN.md` in the same or next commit.
+6. **Check.** Write the failing test first when you can. When something breaks: reproduce it, narrow it to one cause, change one thing at a time. Re-run only failing tests while fixing, then the full suite once. Use the `/review` command (code-reviewer and security-auditor agents) on changes under `src/`, docker files or the manifest.
+7. **Verify before you claim done.** Run the check and read its output in this session; "should pass" is not a result. Then **push and tick.** Commit with a clear message, push to `main`, wait for CI, tick the item in `docs/PHASE_PLAN.md` in the same or next commit.
 8. **Report.** Tell Sandeep in a few lines: what was built, test and CI result, any numbers (copied from a results JSON field, mean ± 95% CI over 5 seeds), what is next, and anything waiting on him.
 
 ## Never

@@ -13,9 +13,10 @@ CLAUDE.local.md            your machine notes (git-ignored; copy CLAUDE.local.md
 .claude/settings.json      permissions + hooks (settings.local.json for personal overrides, git-ignored)
 .claude/rules/             safety, code-style, testing, experiments (each targets its paths)
 .claude/commands/          /review, /run-experiment, /check-dataset, /lab-demo
-.claude/skills/            forgeguard-lab-safety, -experiment-run, -dataset-check, -phase-build
+.claude/skills/            forgeguard-lab-safety, -experiment-run, -dataset-check, -phase-build, -skill-vetting
 .claude/agents/            code-reviewer, security-auditor, research-integrity-reviewer
-.claude/hooks/             validate_bash.py (blocks scanners, public ICS targets, committing data),
+.claude/hooks/             validate_bash.py (blocks scanners, public ICS targets, committing data,
+                           piped installers, npx -y, hosted OCR, third-party model proxies),
                            format_python.py (ruff after each edit)
 ```
 
@@ -27,6 +28,8 @@ Hooks are Python, not shell, so they run the same on Windows.
 - `forgeguard-experiment-run`: load before running or reporting any experiment.
 - `forgeguard-dataset-check`: load before using a new or downloaded dataset.
 - `forgeguard-phase-build`: the daily routine: next task from the plan, tests, push, tick.
+- `forgeguard-skill-vetting`: load before adding any outside skill, plugin, hook, MCP server or package
+  (verdicts so far: `docs/EXTERNAL_TOOLS_REVIEW.md`).
 
 Work plan: `docs/PHASE_PLAN.md`. Take the next unchecked task, keep commits small, run tests, push, tick it.
 

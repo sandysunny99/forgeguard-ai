@@ -70,3 +70,29 @@ or use a hosted API. Do not send real plant data to a hosted API unless its owne
 - Triage in `forgeguard watch` uses fixed probabilities from the rule baseline until the
   calibrated model is trained (weeks 3–4).
 - Zeek + CISA ICSNPP parsers (network write source) are in the full plan, not in compose yet.
+
+## 6. Optional outside tools (vetted 4 Dec 2026)
+
+Verdicts and reasons: `docs/EXTERNAL_TOOLS_REVIEW.md`. Before adding anything else, use the
+`forgeguard-skill-vetting` skill. None of these are needed to run ForgeGuard.
+
+| Tool | Use | Install (pinned) | Keep in mind |
+|---|---|---|---|
+| NVIDIA SkillSpector 2.13.8 (Apache-2.0) | Scan an outside skill before installing it | `python -m venv .venv-ss` then `.venv-ss\Scripts\pip install skillspector==2.13.8` (needs Python 3.12+) | Run `skillspector scan <folder> --no-llm`. Scores are noisy; read each HIGH. |
+| anydoc (MIT) | PDF/DOCX manuals to Markdown for the phase 2 index | Pick an exact version and add `firecrawl-anydoc==<version>` to `requirements/full.txt` when 2A.1 starts | Never use `--ocr hosted` (the hook blocks it): it uploads the whole manual. Check page numbers survive. |
+| marksentry (MIT) | Alternative to anydoc, pure Python, sanitises files first | Pin a commit when 2A.1 starts | Compare page-number handling with anydoc before choosing. |
+| Ollama + local model | LLM for the agent team (2A.4) | ollama.com installer, then `ollama pull qwen3.5:9b` (8 GB+) or `gpt-oss:20b` (16 GB) | Keeps manuals and plant data on the PC. Record the choice in `CLAUDE.local.md`. |
+| Anthropic `claude-code-setup` plugin | One-time second opinion on `.claude/` | In Claude Code: `/plugin marketplace add anthropics/claude-plugins-official`, then `/plugin install claude-code-setup@claude-plugins-official` | Read-only. Remove it afterwards. |
+| shadcn/ui, Excalidraw (MIT) | Dashboard parts; thesis diagrams | Only when the UI phase needs them | The dashboard stays on 127.0.0.1; never deploy it to Vercel or similar. |
+
+Claude Code usage settings you can try on your PC (put them in `.claude/settings.local.json`
+under `"env"`, not in the shared settings): `"CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "80"` compacts
+earlier; `"CLAUDE_CODE_DISABLE_1M_CONTEXT": "1"` turns off the 1M context window. Don't route
+Claude Code through OpenRouter or other proxies for this repo.
+
+The shared `.claude/settings.json` sets `DO_NOT_TRACK=1`, `DISABLE_TELEMETRY=1` and
+`TELEMETRY_DISABLED=1`, which switch off telemetry in tools that honour them (Vercel skills CLI,
+cognee and others).
+
+Do not install: claude-mem, token-saver proxies (rtk, context-mode, token-savior,
+token-optimizer-mcp and similar), NotebookLM skill, Cloudflare Code Mode, Turnitout-Humanizer.
