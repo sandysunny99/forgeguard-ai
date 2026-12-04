@@ -2,7 +2,7 @@
 extends: light.yaml
 profile: full
 agents:
-  enabled: true
+  mode: team
   llm: ollama:qwen3.5:9b
 storage:
   timeseries: timescaledb              # docker compose --profile full

@@ -56,6 +56,10 @@ class Tool:
         return list(inspect.signature(self.fn).parameters)
 
     @property
+    def required(self) -> list[str]:
+        return [n for n, p in inspect.signature(self.fn).parameters.items() if p.default is inspect.Parameter.empty]
+
+    @property
     def digest(self) -> str:
         raw = json.dumps([self.name, self.description, self.params])
         return hashlib.sha256(raw.encode()).hexdigest()
@@ -70,6 +74,13 @@ class Budget:
 
     def start(self) -> None:
         self.calls, self.started = 0, time.monotonic()
+
+    def remaining_s(self) -> float:
+        return self.max_seconds - (time.monotonic() - self.started) if self.started else self.max_seconds
+
+    def check_time(self) -> None:
+        if self.started and time.monotonic() - self.started > self.max_seconds:
+            raise BudgetExceeded(f"time budget of {self.max_seconds}s used")
 
     def spend(self) -> None:
         if self.calls >= self.max_calls:

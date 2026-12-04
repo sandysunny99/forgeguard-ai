@@ -17,7 +17,7 @@ TIER_WEIGHT = {"R0": 0.25, "R1": 0.5, "R2": 0.75, "R3": 1.0}
 
 @dataclass
 class Evidence:
-    kind: str                 # "detector" | "residual" | "command" | "history" | "kb"
+    kind: str                 # "detector" | "residual" | "command" | "history" | "kb" | "tool"
     summary: str
     values: dict[str, Any] = field(default_factory=dict)
     id: str = ""

@@ -77,7 +77,9 @@ def default_registry(stores: Stores, audit: AuditLog | None = None) -> ToolRegis
 
     @reg.register("get_attack_technique", "Look up an ATT&CK for ICS technique by id.")
     def get_attack_technique(technique_id: str) -> dict:
-        return {"id": technique_id, "name": ATTACK_ICS.get(technique_id, "unknown")}
+        if technique_id not in ATTACK_ICS:            # never echo free text back as evidence
+            return {"id": None, "name": "unknown technique id"}
+        return {"id": technique_id, "name": ATTACK_ICS[technique_id]}
 
     @reg.register("get_similar_cases", "Find earlier cases on the same machine with the same label.")
     def get_similar_cases(machine: str, label: str, limit: int = 5) -> list[dict]:

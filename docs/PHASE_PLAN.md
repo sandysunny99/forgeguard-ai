@@ -186,8 +186,11 @@ Steps:
 
 Continued:
 
-- ⬜ 2A.4 **LangGraph nodes**: coordinator, security, maintenance, reporter, with a local LLM
-  (choice depends on the PC specs); budget 6 tool calls / 60 s; the 8 read-only tools only.
+- ✅ 2A.4 **Agent team**: coordinator, security, maintenance, reporter (`agents/team.py`), same
+  nodes in LangGraph (`agents/graph.py`); budget 6 tool calls / 60 s shared per case; each role
+  sees only its tools, only for the case's machine and time span. Rule investigators run now;
+  the local-LLM policy (`agents/llm.py`) is wired and tested with scripted replies. Still open:
+  pick and run the real local model (needs the PC specs). (4 Dec)
 - ⬜ 2A.5 Tracing (MLflow or Langfuse, local); the fixed pipeline kept as the RQ5 baseline.
 - ⬜ 2A.6 Trust gate on every report: only retrieved chunk ids or evidence ids may be cited;
   changed or flagged chunks are refused.

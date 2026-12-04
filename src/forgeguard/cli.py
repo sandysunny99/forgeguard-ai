@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +20,7 @@ import typer
 
 from forgeguard.agents.default_tools import Stores, default_registry
 from forgeguard.agents.graph import investigate
+from forgeguard.agents.team import LOOKBACK_S
 from forgeguard.agents.tools import Budget
 from forgeguard.cases.builder import Case, CaseTracker, Evidence
 from forgeguard.config import CONFIG_DIR, load_config, load_tiers, tier_of
@@ -95,7 +97,10 @@ def watch(config: str = "light", warmup_s: float = 120, window_s: float = 30,
     kill = KillSwitch(Path(cfg["paths"]["results"]) / "STOP_AGENTS", audit)
     idx = Path(cfg["paths"]["knowledge_index"]) / "chunks.jsonl"
     kb = KnowledgeBase.load(idx) if idx.exists() else KnowledgeBase()
-    registry = default_registry(Stores(kb=kb), audit)
+    stores = Stores(kb=kb, devices={m: {"machine": m, "tier": tier_of(m),
+                                        "approved_setpoints": sorted(lab.get("approved_setpoints", []))}
+                                    for m in lab["machines"]})
+    registry = default_registry(stores, audit)
     registry.verify_manifest(CONFIG_DIR / "tool_manifest.json")
     approved = set(lab.get("approved_setpoints", []))
     out = Path(cfg["paths"]["results"]) / "cases.jsonl"
@@ -115,6 +120,13 @@ def watch(config: str = "light", warmup_s: float = 120, window_s: float = 30,
     while rounds == 0 or n < rounds:
         n += 1
         rec = asyncio.run(collect(lab["opcua_endpoint"], lab["machines"], window_s))
+        # What the agents' read-only tools see: the last 30 min, so a case merged across windows
+        # is read over its whole span, not only the current window.
+        ts = pd.DataFrame(rec.rows)
+        ts = ts if stores.timeseries.empty else pd.concat([stores.timeseries, ts])
+        stores.timeseries = ts[ts["t_s"] >= ts["t_s"].max() - LOOKBACK_S] if not ts.empty else ts
+        new_cmds = pd.DataFrame(rec.commands)
+        stores.commands = (new_cmds if stores.commands.empty else pd.concat([stores.commands, new_cmds])).tail(10000)
         for m, (model, _rng) in models.items():
             f = _frame(rec.rows, m)
             if len(f) < 5:
@@ -140,16 +152,18 @@ def watch(config: str = "light", warmup_s: float = 120, window_s: float = 30,
                                             float(feats["resid_abs_z"].max()), p_attack, "cannot_tell", ev), window=n)
             decision = CostRule(tiers[tier]["cost_ratio"], cfg["triage"]["review_cost"]).decide(case.p_attack)
             case.decision = decision
-            report = investigate(case, registry, Budget(cfg["agents"]["max_tool_calls"],
-                                                       cfg["agents"]["max_seconds"]),
-                                 cfg["agents"]["llm"], kill.agents_stopped)
-            gate = check(report, case.evidence_ids(), kb.hashes(), decision,
+            inv = investigate(case, registry, Budget(cfg["agents"]["max_tool_calls"], cfg["agents"]["max_seconds"]),
+                              cfg["agents"]["llm"], lambda: kill.agents_stopped, cfg["agents"].get("mode", "team"),
+                              cfg["agents"]["max_replans"])
+            gate = check(inv.report, case.evidence_ids(), kb.hashes(), decision,
                          tiers[tier]["gate_min_confidence"], kb.injection_flags())
-            row = {"case": case.to_dict(), "gate": gate.to_dict(), "new_case": is_new}
+            row = {"case": case.to_dict(), "gate": gate.to_dict(), "new_case": is_new,
+                   "investigation": inv.summary(), "report": asdict(inv.report)}
             with out.open("a") as fh:
                 fh.write(json.dumps(row, default=str) + "\n")
             audit.append("forgeguard", "case" if is_new else "case_update", case=case.case_id,
-                         decision=decision, route=gate.route, passed=gate.passed)
+                         decision=decision, route=gate.route, passed=gate.passed,
+                         mode=inv.mode, tool_calls=inv.tool_calls, stop_reason=inv.stop_reason)
             typer.echo(f"{case.case_id}{'' if is_new else ' (updated)'}: {decision} -> {gate.route}")
         for closed in tracker.expire(time.time(), window=n):
             audit.append("forgeguard", "case_closed", case=closed.case_id, decision=closed.decision)

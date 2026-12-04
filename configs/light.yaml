@@ -28,8 +28,8 @@ triage:
   review_cost: 0.3          # cost of "cannot tell" relative to sending a fault to security
 
 agents:
-  enabled: false                       # phase 2; the fixed pipeline runs without an LLM
-  llm: none                            # none | ollama:qwen3.5:9b | ollama:gpt-oss:20b | api
+  mode: team                           # team (coordinator, security, maintenance, reporter) | pipeline (RQ5 baseline)
+  llm: none                            # none (rule investigators) | ollama:qwen3.5:9b | ollama:gpt-oss:20b
   max_tool_calls: 6
   max_seconds: 60
   max_replans: 2
