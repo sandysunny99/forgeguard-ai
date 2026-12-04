@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 
@@ -27,8 +28,6 @@ def curve_features(data: dict[str, pd.DataFrame]) -> pd.DataFrame:
     All-zero force curves (284 welds) are treated as missing force, not as zero force:
     their force features are NaN and ``force_missing`` is 1.
     """
-    import numpy as np
-
     out = data["labels"][["Car Body", "Welding Spot", "Date", "Fault"]].copy()
     for name, prefix in (("current", "Current T-"), ("voltage", "Voltage T-"), ("force", "Force T-")):
         df = data[name]
@@ -44,4 +43,62 @@ def curve_features(data: dict[str, pd.DataFrame]) -> pd.DataFrame:
     zero = zero_force_rows(data["force"]).to_numpy()
     out["force_missing"] = zero.astype(int)
     out.loc[zero, [c for c in out.columns if c.startswith("force_") and c != "force_missing"]] = np.nan
+    return out
+
+
+def _shape(x: np.ndarray, prefix: str) -> dict[str, np.ndarray]:
+    """Shape of each row's active part (|x| > 0): timing relative to the active length, and
+    levels relative to the peak, so a louder weld with the same shape gives the same values."""
+    n_rows, n = x.shape
+    out = {k: np.full(n_rows, np.nan) for k in
+           ("start", "rise", "t_peak", "plateau", "fall", "seg1", "seg2", "seg3", "trend", "rough")}
+    for i in range(n_rows):
+        on = np.flatnonzero(np.abs(x[i]) > 1e-9)
+        if on.size < 6:
+            continue
+        a = x[i, on[0] : on[-1] + 1]
+        peak = np.max(np.abs(a))
+        hi = np.flatnonzero(np.abs(a) >= 0.9 * peak)
+        thirds = np.array_split(a / peak, 3)
+        out["start"][i] = on[0] / n
+        out["rise"][i] = hi[0] / len(a)
+        out["t_peak"][i] = int(np.argmax(np.abs(a))) / len(a)
+        out["plateau"][i] = hi.size / len(a)
+        out["fall"][i] = (len(a) - 1 - hi[-1]) / len(a)
+        out["seg1"][i], out["seg2"][i], out["seg3"][i] = (t.mean() for t in thirds)
+        out["trend"][i] = thirds[2].mean() - thirds[0].mean()
+        out["rough"][i] = np.abs(np.diff(a)).mean() / peak
+    return {f"{prefix}_{k}": v for k, v in out.items()}
+
+
+def shape_features(data: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Curve-shape features per weld (plan task 1A.7), aligned with ``curve_features`` rows.
+
+    Per curve: active start, rise time to 90% of peak, time to peak, plateau fraction (>= 90% of
+    peak), fall time, mean of each third relative to the peak, end-minus-start trend, roughness.
+    Dynamic resistance R = voltage / current where current is on: mean, time of its peak, and
+    drop from peak to end relative to the peak (a common weld-quality signal). All-zero force
+    curves give NaN force features, as in ``curve_features``.
+    """
+    curves = {}
+    for name, prefix in (("current", "Current T-"), ("voltage", "Voltage T-"), ("force", "Force T-")):
+        df = data[name]
+        curves[name] = np.nan_to_num(df[[c for c in df.columns if c.startswith(prefix)]].to_numpy(float))
+    cols: dict[str, np.ndarray] = {}
+    for name, x in curves.items():
+        cols.update(_shape(x, f"shape_{name}"))
+    i_c, v_c = curves["current"], curves["voltage"]
+    r_mean, r_tpk, r_drop = (np.full(len(i_c), np.nan) for _ in range(3))
+    for k in range(len(i_c)):
+        on = np.flatnonzero(np.abs(i_c[k]) > 1e-3 * max(np.abs(i_c[k]).max(), 1e-12))
+        if on.size < 6:
+            continue
+        r = v_c[k, on] / i_c[k, on]
+        r_mean[k] = r.mean()
+        r_tpk[k] = int(np.argmax(r)) / len(r)
+        r_drop[k] = (r.max() - r[-max(1, len(r) // 10):].mean()) / max(abs(r.max()), 1e-12)
+    cols.update({"res_mean": r_mean, "res_t_peak": r_tpk, "res_drop": r_drop})
+    out = pd.DataFrame(cols, index=data["labels"].index)
+    zero = zero_force_rows(data["force"]).to_numpy()
+    out.loc[zero, [c for c in out.columns if c.startswith("shape_force_")]] = np.nan
     return out

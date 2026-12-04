@@ -158,6 +158,41 @@ Earlier versions: the first fed the 0/1 `force_missing` flag to the detectors (r
 no faults; discarded). Commits `033848a` and `07ced17` used biased or mismatched thresholds and
 pyod's batch-dependent ECOD; their Polito numbers are withdrawn.
 
+### Shape features and supervised models (results/polito_supervised/summary.json, plan task 1A.7)
+
+Same car-body splits and split calibration as the baseline (threshold = 95th percentile of
+calibration good-weld scores, same model scores the test fold). "summary" = the 18 curve
+statistics; "summary+shape" adds 33 shape features (timing, plateau, thirds, roughness per
+curve; dynamic resistance mean, time of peak and drop). Supervised models are trained on the
+fit part's labels. Base rate 0.0400. Five seeds, mean ± 95% CI.
+
+| Model | Features | AUPRC | Faulty welds caught | False alarm rate | Trained on shuffled labels: AUPRC |
+|---|---|---|---|---|---|
+| Logistic regression | summary | 0.1267 ± 0.0059 | 0.2304 ± 0.0258 | 0.0506 ± 0.0047 | 0.0434 ± 0.0158 |
+| Logistic regression | summary+shape | 0.2182 ± 0.0252 | 0.4203 ± 0.0965 | 0.0497 ± 0.0149 | 0.0377 ± 0.0075 |
+| Gradient boosting | summary | 0.4055 ± 0.0185 | 0.5291 ± 0.0538 | 0.0514 ± 0.0085 | 0.0375 ± 0.0098 |
+| Gradient boosting | summary+shape | 0.3701 ± 0.0301 | 0.5165 ± 0.068 | 0.0474 ± 0.0194 | 0.0374 ± 0.0086 |
+| ECOD (unsupervised) | summary+shape | 0.0604 ± 0.0011 | 0.1013 ± 0.0222 | 0.0493 ± 0.0076 | n/a (planted control 1.0) |
+| Isolation Forest (unsupervised) | summary+shape | 0.0758 ± 0.0054 | 0.0835 ± 0.0362 | 0.0499 ± 0.0137 | n/a (planted control 1.0) |
+
+Fields: `summary.<model>__<features>.auprc`, `.recall_at_threshold`, `.fpr_at_threshold`,
+`.control_shuffled_train_auprc` (supervised) or `.control_planted_auprc_min` (unsupervised).
+
+**Findings (plan task, not an RQ result):**
+
+- Supervised models across unseen car bodies find weld faults far above chance. Gradient
+  boosting on the 18 summary features reaches AUPRC 0.4055 (base rate 0.0400) and catches about
+  half the faulty welds at the 5% false-alarm budget. Trained on shuffled labels, every
+  supervised model falls to the base rate (0.0374–0.0434), so the gain is not leakage through
+  features or car bodies.
+- Shape features help the linear model (0.1267 to 0.2182) but not gradient boosting (0.4055 to
+  0.3701; the CIs do not overlap), and do not rescue the unsupervised detectors (ECOD 0.0604,
+  Isolation Forest 0.0758). So the weld-fault signal is learnable from labels but is not an
+  outlier signal in these features.
+- What this means for ForgeGuard (reasoning): the fault side (PdM) should use a supervised
+  model where labelled faults exist, and keep unsupervised detectors for attack and novelty
+  detection. 79 faults is small; the CIs above do not include the sampling error of that.
+
 ## Budget and controls (3 Dec 2026)
 
 - Budget: Bosch runs and Polito welds have no continuous timeline, so the false-alarm budget

@@ -90,9 +90,10 @@ Day 1 (3 Dec), each one a commit:
    control, pinned data, feature-cache key; first two sets of numbers withdrawn (3–4 Dec)
 
 Findings so far (details in `docs/DATA_NOTES.md`): a threshold calibrated on 2019 Bosch good
-runs gives 0.22–0.40 false alarms on 2020–21 good runs (budget 5%), worst in Aug 2020, so
-per-period recalibration is needed. Polito unsupervised baselines are near chance (AUPRC about
-0.065 against 0.040), so weld faults need shape features or a supervised model.
+runs gives 0.22–0.40 false alarms on 2020–21 good runs (budget 5%); resetting it per machine and
+period from the first unlabelled runs cuts that to 0.07 (ECOD) and 0.11 (robust z), still above
+budget. Polito weld faults are not outliers for unsupervised detectors (AUPRC about 0.06–0.08
+against 0.04), but a supervised model across car bodies reaches AUPRC 0.41.
 
 Week 1 (rest), in order:
 
@@ -101,7 +102,7 @@ Week 1 (rest), in order:
   Output: `detect/recalibrate.py`, `experiments/bosch_recalibration.py`. Check: false alarm
   rate on the scored runs vs the fixed threshold, same runs, 5 seeds; a test that recalibration
   never sees a run it later scores.
-- ⬜ 1A.7 **Polito curve shape and supervised baseline.** Shape features (time to peak, plateau
+- ✅ 1A.7 **Polito curve shape and supervised baseline** (4 Dec; gradient boosting AUPRC 0.41 vs base 0.04; shape features help only the linear model). Shape features (time to peak, plateau
   length, rise and fall, segment means); logistic regression and gradient boosting across car
   bodies. Output: `data/polito.py` shape features, `experiments/polito_supervised.py`. Check:
   AUPRC vs the unsupervised table; a shuffled-label training control must fall to the base rate.

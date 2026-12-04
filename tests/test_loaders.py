@@ -75,3 +75,33 @@ def test_welding_code_normalisation_and_time_to_fault(tmp_path):
     out = welding_gun.add_time_to_fault(df, pre_fault_hours=3 / 3600)
     assert out["time_to_fault_s"].tolist() == [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]  # counts down to the fault
     assert out["pre_fault"].tolist() == [0] * 6 + [1] * 4                    # last 3 s, inclusive
+
+
+def _curves(rows):
+    """rows: list of (current, voltage, force) arrays of equal length -> loader-shaped dict."""
+    n = len(rows[0][0])
+    meta = {"Car Body": list(range(len(rows))), "Welding Spot": [0] * len(rows), "Date": ["2023-06-13"] * len(rows)}
+    data = {"labels": pd.DataFrame({**meta, "Fault": [0] * len(rows)})}
+    for j, (name, pre) in enumerate((("current", "Current T-"), ("voltage", "Voltage T-"), ("force", "Force T-"))):
+        cols = {f"{pre}{i}": [r[j][i] for r in rows] for i in range(n)}
+        data[name] = pd.DataFrame({**meta, **cols})
+    return data
+
+
+def test_polito_shape_features_on_a_known_trapezoid():
+    n = 100
+    cur = np.zeros(n)
+    cur[20:80] = np.r_[np.linspace(0.05, 1, 10), np.ones(40), np.linspace(1, 0.05, 10)]  # active 20..79
+    volt = 2.0 * cur                                       # resistance exactly 2 everywhere
+    later = np.roll(cur, 10)                               # same shape, starts 10 samples later
+    f = polito.shape_features(_curves([(cur, volt, cur), (later, 2.0 * later, np.zeros(n))]))
+    r0 = f.iloc[0]
+    assert r0["shape_current_start"] == pytest.approx(0.20)
+    assert r0["shape_current_rise"] == pytest.approx(9 / 60)      # ramp: only its last sample (1.0) is >= 0.9
+    assert r0["shape_current_plateau"] == pytest.approx(42 / 60)  # 1 + 40 flat + 1
+    assert r0["res_mean"] == pytest.approx(2.0) and r0["res_drop"] == pytest.approx(0.0)
+    # control: a time shift moves only the start, not the shape
+    r1 = f.iloc[1]
+    assert r1["shape_current_start"] == pytest.approx(0.30)
+    assert r1["shape_current_plateau"] == pytest.approx(r0["shape_current_plateau"])
+    assert np.isnan(r1["shape_force_rise"])                       # all-zero force -> missing
