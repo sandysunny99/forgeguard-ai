@@ -113,6 +113,24 @@ into our own skills, in our words:
   `127.0.0.1`. Online mode sends titles and DOIs to Crossref, DataCite and OpenAlex (not text).
   Its accuracy claims are its own and unverified. It is not SRM's official checker.
 
+### 6b. github.com/sunilgentyala/sunilgentyala (profile README, added on request)
+- A profile page, not a tool: one README (last commit 29 Nov 2026), nothing to install. It does list
+  the author's 31 repos and 2026 papers, which fills part of the gap below. Four repos were checked:
+  - **mcp-security-checklist** (MIT, 30 Nov 2026): 31 yes/no tests for an MCP server (tool poisoning,
+    tool changes after approval, auth, logging), checked against the 2026-07-28 MCP spec. **Adopt as a
+    review template** for our own `forgeguard` MCP server: the `security-auditor` agent can walk it.
+    Nothing to install; copy the items that apply, with a credit line.
+  - **gsh-framework** (Apache-2.0, 1 Dec 2026): threat hunting for runaway agents and poisoned MCP
+    tools, mapped to MITRE ATLAS. **Maybe**: related work and a source of test cases for the trust
+    gate (RQ3); not a dependency.
+  - **VigilAgent** (MIT, TypeScript, 24 Sep 2026): audits agent-written code for hallucinated packages
+    and indirect prompt injection. **Maybe**: overlaps our `code-reviewer` and SkillSpector.
+  - **OmniRed** (Apache-2.0): an offensive-security skills library for several chatbots. **Avoid** in this
+    repo: offensive skills don't belong next to the read-only watchdog, and rule 2 keeps attacks in the lab.
+- Papers listed there that may be related work: TRACE-MAS (secure multi-agent LLM pipelines), ARGUS
+  (security validation for RAG and tool-using LLMs), DKG-TLAN (anomaly detection with a temporal
+  knowledge graph). Read each paper before citing it; the profile's own claims are not evidence.
+
 ### 7. google-research/paper-orchestra
 - Apache-2.0, Python 3.11, last commit 2 Dec 2026. Multi-agent pipeline that turns notes and logs
   into a full LaTeX paper. Needs OpenAI or Gemini keys plus Semantic Scholar; its demo stores an
@@ -213,9 +231,8 @@ into our own skills, in our words:
 
 ## What did not load
 
-- github.com/sudeshsudhii and github.com/sunilgentyala repository lists: GitHub blocks automated
-  reads of profile pages. Only `sunilgentyala/aegis-integrity` (from its own site) was reviewed.
-  Send the names of any repos from those lists that you want checked.
+- github.com/sudeshsudhii repository list: GitHub blocks automated reads of profile pages. Send the
+  names of any repos you want checked. The sunilgentyala list is now covered by his profile README (6b).
 - The Notion guide "30 Claude Plugins Sorted by the Job You Do" needs JavaScript. Paste its text or
   a PDF export to have it reviewed.
 - vishnuai.in gated sections (XML prompting guide, learning materials, videos, templates, tools).
