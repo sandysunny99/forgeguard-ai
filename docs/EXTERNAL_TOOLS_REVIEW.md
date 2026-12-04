@@ -253,9 +253,48 @@ an RQ1 experiment against a slow-ramp attack; (4) walk mcp-security-checklist wi
   n8n-mcp (not relevant), obsidian-skills (not relevant), LightRAG (see 8), everything-claude-code
   (large pack, same advice as 3).
 - **/github-token-savers**: see 16.
-- **/resources**: mostly prompts and guides for content creation, video and marketing. Five sections
-  are behind an email or "Get Access" gate and were not read. Nothing there is specific to OT
-  security, predictive maintenance or research writing.
+- **/resources** (checked in detail on request; 12 sub-pages opened). It is a hub of about 40 cards,
+  mostly for content creation, video and marketing. Five sections are behind an email or "Get Access"
+  gate and were not read. Nothing on it is specific to OT security or predictive maintenance. Sorted
+  by use:
+
+  **For ForgeGuard (the project)**
+  - *Run Claude Code for free* (/run-claude-code-free): runs Ollama with `gpt-oss:20b` locally and
+    points Claude Code at it (`ANTHROPIC_BASE_URL=http://localhost:11434`). The useful part for us is
+    `gpt-oss:20b` on Ollama as a candidate **local LLM for plan task 2A.4** (LangGraph nodes), which
+    keeps manuals and plant data on the machine. Check it fits the 8 GB light profile before choosing
+    it; a 20B model usually needs more, so a smaller model may be needed there. Using it to replace
+    Claude for coding work will be much weaker; that part is optional.
+  - *Claude Code usage tokens* (/claude-code-usage-tokens): two settings worth trying,
+    `CLAUDE_CODE_DISABLE_1M_CONTEXT=1` and `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80` (the page writes them
+    with spaces around `=`, which fails in a shell). **Don't** follow its advice to route through
+    OpenRouter: that sends code and prompts to a third party. The usage monitors it names were not reviewed.
+  - *10 things to stop rate limits* (/stop-rate-limits): sensible habits (fresh chats, Projects for
+    recurring files, turn off unused search). Its dates for peak-hour limits are its own claim; check
+    Anthropic's docs.
+
+  **For vibe coding (the dashboard and UI phase)**
+  - *10 Git repos for vibe coders* (/git-repos-vibe-coders): shadcn-ui/ui and excalidraw are useful
+    (UI parts; architecture diagrams for the thesis). ollama, bruno (API testing), meilisearch, supabase,
+    nocodb, coolify, cline and public-apis are general tools we don't need now.
+  - *Build & deploy* (/build-deploy) and *Claude Design* (/claude-design): v0, Vercel, 21st.dev,
+    motionsites.ai. For public landing pages only. **Never** deploy the ForgeGuard dashboard this way:
+    it must stay on 127.0.0.1 (rule 2 and the compose file). Claude Design needs a paid plan, and the
+    motionsites links carry the page owner's tracking tags.
+  - *7 premium website resources*: inspiration only (see above).
+
+  **For research and writing**
+  - *Beginner guide* (/beginner-guide): 9 learning links (deeplearning.ai, CS50 AI, Andrew Ng's ML
+    course, Anthropic's prompt-engineering guide). Fine for background; nothing thesis-specific.
+  - *KERNEL*, *Lyra*, *Thinking framework*, *300 Claude prompts*: prompt templates. The thinking
+    framework's "challenge my plan" and "spot execution risks" prompts are handy for reviewing the
+    thesis plan. KERNEL's statistics ("85% success vs 41%") have no source; never quote them.
+  - *$300 Google Cloud credits* (/google-credits): needs a card or UPI hold; for image and video
+    models. Not needed for ForgeGuard.
+
+  **Not useful here**: face-swap app, AI films, Ramayan prompts, cold email with n8n, lead generation,
+  "quick money", Instagram carousels, BTS videos, Kling, Clawdbot (a 24/7 Telegram agent), Meta data
+  tips, AI job list, the paid filmmaking cohort.
 
 ## What did not load
 
